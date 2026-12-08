@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
+import { Icon, type IconName } from '../components/Icon';
 
-const TABS = [
-  { to: '/', label: 'Entrenar', icon: '🏋️', end: true },
-  { to: '/routines', label: 'Rutinas', icon: '📋', end: false },
-  { to: '/progress', label: 'Progreso', icon: '📈', end: false },
-  { to: '/body', label: 'Cuerpo', icon: '⚖️', end: false },
-  { to: '/more', label: 'Más', icon: '☰', end: false },
+const TABS: { to: string; label: string; icon: IconName; end: boolean }[] = [
+  { to: '/', label: 'Entrenar', icon: 'dumbbell', end: true },
+  { to: '/routines', label: 'Rutinas', icon: 'list', end: false },
+  { to: '/progress', label: 'Progreso', icon: 'chart', end: false },
+  { to: '/body', label: 'Cuerpo', icon: 'body', end: false },
+  { to: '/more', label: 'Más', icon: 'grid', end: false },
 ];
 
 export function BottomNav() {
@@ -14,7 +15,7 @@ export function BottomNav() {
       {TABS.map((t) => (
         <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>
           <span className="tab-icon" aria-hidden="true">
-            {t.icon}
+            <Icon name={t.icon} size={22} />
           </span>
           <span>{t.label}</span>
         </NavLink>

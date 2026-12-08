@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { Icon } from '../components/Icon';
 
 export function UpdatePrompt() {
   const {
@@ -8,7 +9,10 @@ export function UpdatePrompt() {
   if (!needRefresh) return null;
   return (
     <div className="banner banner-info update-banner" role="status">
-      <span>Nueva versión disponible</span>
+      <span className="banner-text">
+        <Icon name="refresh" size={18} />
+        <span>Nueva versión disponible</span>
+      </span>
       <div className="row">
         <button className="btn btn-sm" onClick={() => setNeedRefresh(false)}>
           Luego
