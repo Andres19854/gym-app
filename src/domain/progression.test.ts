@@ -49,3 +49,8 @@ test('applySuggestion solo cambia series pendientes que no son de calentamiento'
     { id: 'c', weightKg: 62.5, reps: 8 },
   ]);
 });
+
+test('con peso 0 (peso corporal) nunca sube el peso: sube repeticiones', () => {
+  expect(suggestProgression({ ...base, lastSets: [set(0, 12), set(0, 12)] })).toEqual({ kind: 'keep', weightKg: 0, reps: 13 });
+  expect(suggestProgression({ ...base, lastSets: [set(0, 9), set(0, 10)] })).toEqual({ kind: 'keep', weightKg: 0, reps: 10 });
+});

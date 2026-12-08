@@ -26,6 +26,7 @@ export function SummaryPage() {
   const settings = useSettings();
   const exerciseMap = useExerciseMap();
   const [updated, setUpdated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const data = useLiveQuery(async () => {
     const workout = await db.workouts.get(id);
     if (!workout) return null;
@@ -88,9 +89,22 @@ export function SummaryPage() {
         </div>
       )}
       {workout.routineId && (
-        <button className="btn btn-block" disabled={updated} onClick={() => void updateRoutineFromWorkout(workout.id).then(() => setUpdated(true))}>
+        <button className="btn btn-block" disabled={updated}
+          onClick={() => {
+            setError(null);
+            updateRoutineFromWorkout(workout.id).then(
+              () => setUpdated(true),
+              (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+            );
+          }}
+        >
           {updated ? 'Rutina actualizada ✓' : 'Actualizar rutina con los pesos de hoy'}
         </button>
+      )}
+      {error && (
+        <p role="alert" className="btn-danger">
+          {error}
+        </p>
       )}
       <button className="btn btn-primary btn-block" onClick={() => navigate('/')}>
         Listo

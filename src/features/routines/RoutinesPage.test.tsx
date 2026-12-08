@@ -36,3 +36,13 @@ test('lista, reordena, duplica y borra', async () => {
   await waitFor(() => expect(screen.queryByRole('heading', { name: 'Empuje' })).not.toBeInTheDocument());
   expect(await names()).toEqual(['Tirón', 'Tirón (copia)']);
 });
+
+test('muestra un error si falla una acción en vez de ignorarlo', async () => {
+  await createRoutineWith('Empuje', []);
+  await createRoutineWith('Tirón', []);
+  const { user } = renderList();
+  await screen.findByRole('heading', { name: 'Empuje' });
+  vi.spyOn(db, 'transaction').mockRejectedValue(new Error('No se pudo mover'));
+  await user.click(screen.getByRole('button', { name: 'Bajar Empuje' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo mover');
+});

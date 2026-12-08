@@ -43,3 +43,14 @@ test('entreno inexistente', async () => {
   renderSummary('no-existe');
   expect(await screen.findByText('Entreno no encontrado.')).toBeInTheDocument();
 });
+
+test('muestra un error si no se puede actualizar la rutina', async () => {
+  const routineId = await createRoutineWith('Pecho', [{ exerciseId: 'press-banca', sets: 1 }]);
+  const id = await createFinishedWorkout({ startedAt: Date.now() - DAY, routineId, sets: [{ exerciseId: 'press-banca', weightKg: 70, reps: 8 }] });
+  const { user } = renderSummary(id);
+  await screen.findByRole('heading', { name: '¡Entreno terminado!' });
+  vi.spyOn(db, 'transaction').mockRejectedValue(new Error('No se pudo guardar'));
+  await user.click(screen.getByRole('button', { name: 'Actualizar rutina con los pesos de hoy' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar');
+  expect(screen.getByRole('button', { name: 'Actualizar rutina con los pesos de hoy' })).toBeEnabled();
+});

@@ -28,3 +28,11 @@ test('solo la barra', async () => {
   renderPlates('/more/plates?kg=20');
   expect(await screen.findByText('Solo la barra.')).toBeInTheDocument();
 });
+
+test('un kg de la URL absurdo se sustituye por 60', async () => {
+  for (const bad of ['Infinity', '-5', '0', '1e9', 'abc']) {
+    const { unmount } = renderPlates(`/more/plates?kg=${bad}`);
+    expect(screen.getByLabelText('Peso total')).toHaveValue('60');
+    unmount();
+  }
+});

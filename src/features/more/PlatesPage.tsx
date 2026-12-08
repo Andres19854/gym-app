@@ -8,7 +8,10 @@ import { formatNumber, formatWeight, fromDisplay, toDisplay } from '../../domain
 export function PlatesPage() {
   const settings = useSettings();
   const [params] = useSearchParams();
-  const [totalKg, setTotalKg] = useState(() => Number(params.get('kg')) || 60);
+  const [totalKg, setTotalKg] = useState(() => {
+    const kg = Number(params.get('kg'));
+    return Number.isFinite(kg) && kg > 0 && kg <= 1000 ? kg : 60;
+  });
   const unit = settings.unit;
   const result = calculatePlates(totalKg, settings.barKg, settings.availablePlatesKg);
 

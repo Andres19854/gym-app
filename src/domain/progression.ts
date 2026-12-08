@@ -25,6 +25,13 @@ export function suggestProgression(input: ProgressionInput): Suggestion | null {
   const top = Math.max(...work.map((s) => s.weightKg));
   const topSets = work.filter((s) => s.weightKg === top);
 
+  // Peso corporal / sin carga: nunca subimos el peso, solo repeticiones.
+  if (top === 0) {
+    const minRepsBw = Math.min(...topSets.map((s) => s.reps));
+    const reps = topSets.every((s) => s.reps >= input.repMax) ? input.repMax + 1 : Math.min(input.repMax, Math.max(input.repMin, minRepsBw + 1));
+    return { kind: 'keep', weightKg: 0, reps };
+  }
+
   if (topSets.every((s) => s.reps >= input.repMax)) {
     let next = top + input.incrementKg;
     if (input.equipment === 'barra' && input.platesKg.length > 0) {

@@ -19,3 +19,8 @@ test('peso menor que la barra', () => {
 test('discos desordenados', () => {
   expect(calculatePlates(60, 20, [5, 20, 10]).perSide).toEqual([20]);
 });
+
+test('un peso no finito no cuelga el cálculo', () => {
+  expect(calculatePlates(Infinity, 20, PLATES)).toEqual({ perSide: [], achievedKg: 20, remainderKg: 0 });
+  expect(calculatePlates(NaN, 20, PLATES)).toEqual({ perSide: [], achievedKg: 20, remainderKg: 0 });
+});

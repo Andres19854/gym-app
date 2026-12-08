@@ -8,6 +8,7 @@ export function SettingsPage() {
   const s = useSettings();
   const [platesText, setPlatesText] = useState<string | null>(null);
   const [platesError, setPlatesError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [storage, setStorage] = useState<{ usedMb: number; persisted: boolean } | null>(null);
 
   useEffect(() => {
@@ -18,6 +19,17 @@ export function SettingsPage() {
       setStorage({ usedMb: (estimate.usage ?? 0) / 1_048_576, persisted });
     })();
   }, []);
+
+  function save(patch: Parameters<typeof updateSettings>[0]): Promise<boolean> {
+    setSaveError(null);
+    return updateSettings(patch).then(
+      () => true,
+      (e: unknown) => {
+        setSaveError(e instanceof Error ? e.message : String(e));
+        return false;
+      },
+    );
+  }
 
   const platesValue = platesText ?? s.availablePlatesKg.map((p) => String(p).replace('.', ',')).join(' ');
 
@@ -30,7 +42,9 @@ export function SettingsPage() {
     }
     setPlatesError(null);
     const unique = [...new Set(parsed as number[])].sort((a, b) => b - a);
-    void updateSettings({ availablePlatesKg: unique }).then(() => setPlatesText(null));
+    void save({ availablePlatesKg: unique }).then((ok) => {
+      if (ok) setPlatesText(null);
+    });
   }
 
   return (
@@ -44,7 +58,7 @@ export function SettingsPage() {
           className="select"
           aria-label="Unidad de peso"
           value={s.unit}
-          onChange={(e) => void updateSettings({ unit: e.target.value as Settings['unit'] })}
+          onChange={(e) => void save({ unit: e.target.value as Settings['unit'] })}
         >
           <option value="kg">Kilogramos (kg)</option>
           <option value="lb">Libras (lb)</option>
@@ -58,7 +72,7 @@ export function SettingsPage() {
             label="Descanso por defecto (s)"
             value={s.defaultRestSec}
             isValid={(n) => n <= 900}
-            onCommit={(n) => void updateSettings({ defaultRestSec: n })}
+            onCommit={(n) => void save({ defaultRestSec: n })}
           />
         </div>
         <div className="field">
@@ -67,13 +81,13 @@ export function SettingsPage() {
             label="Incremento por defecto (kg)"
             value={s.defaultIncrementKg}
             isValid={(n) => n <= 50}
-            onCommit={(n) => void updateSettings({ defaultIncrementKg: n })}
+            onCommit={(n) => void save({ defaultIncrementKg: n })}
           />
         </div>
       </div>
       <div className="field">
         <span>Peso de la barra (kg)</span>
-        <NumberInput label="Peso de la barra (kg)" value={s.barKg} isValid={(n) => n <= 50} onCommit={(n) => void updateSettings({ barKg: n })} />
+        <NumberInput label="Peso de la barra (kg)" value={s.barKg} isValid={(n) => n <= 50} onCommit={(n) => void save({ barKg: n })} />
       </div>
       <div className="field">
         <span>Discos disponibles (kg)</span>
@@ -86,13 +100,18 @@ export function SettingsPage() {
           onBlur={savePlates}
         />
       </div>
+      {saveError && (
+        <p role="alert" className="btn-danger">
+          {saveError}
+        </p>
+      )}
       {platesError && (
         <p role="alert" className="btn-danger">
           {platesError}
         </p>
       )}
       <label className="row" style={{ minHeight: 44 }}>
-        <input type="checkbox" checked={s.vibration} onChange={(e) => void updateSettings({ vibration: e.target.checked })} />
+        <input type="checkbox" checked={s.vibration} onChange={(e) => void save({ vibration: e.target.checked })} />
         Vibrar al terminar el descanso
       </label>
       <p className="muted small">Los pesos se guardan siempre en kg; cambiar la unidad solo cambia cómo se muestran.</p>

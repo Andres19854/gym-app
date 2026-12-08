@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { SettingsPage } from './SettingsPage';
+import { db } from '../../db/db';
 import { getSettings } from '../../db/settings';
 import { resetAndSeed } from '../../test/db';
 import { renderAt } from '../../test/render';
@@ -37,4 +38,12 @@ test('guarda los discos ordenados y sin repetir, y rechaza valores no válidos',
   await user.tab();
   expect(await screen.findByRole('alert')).toHaveTextContent('Escribe los discos separados por espacios');
   expect((await getSettings()).availablePlatesKg).toEqual([20, 10, 1.25]);
+});
+
+test('muestra un error si no se puede guardar un ajuste', async () => {
+  const { user } = renderSettings();
+  const select = await screen.findByLabelText('Unidad de peso');
+  vi.spyOn(db.settings, 'put').mockRejectedValue(new Error('Sin espacio'));
+  await user.selectOptions(select, 'lb');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Sin espacio');
 });
