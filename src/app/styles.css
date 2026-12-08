@@ -80,9 +80,9 @@ h2 { font-size: 1.15rem; margin: 0 0 8px; }
 .set-head { font-size: .72rem; color: var(--muted); padding: 8px 0 4px; text-align: center; }
 .set-row { padding: 4px 0; border-radius: 8px; }
 .set-row.done { background: rgba(47, 191, 113, .12); }
-.set-type { min-height: 40px; padding: 0; text-align: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: .8rem; }
+.set-type { min-height: 44px; padding: 0; text-align: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: .8rem; }
 .set-prev { font-size: .8rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.check { min-height: 40px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 1.1rem; cursor: pointer; }
+.check { min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 1.1rem; cursor: pointer; }
 .check.on { background: var(--success); border-color: var(--success); color: #fff; }
 .rest-timer {
   position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
