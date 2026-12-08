@@ -1,0 +1,40 @@
+import { screen, waitFor } from '@testing-library/react';
+import { SettingsPage } from './SettingsPage';
+import { getSettings } from '../../db/settings';
+import { resetAndSeed } from '../../test/db';
+import { renderAt } from '../../test/render';
+
+beforeEach(resetAndSeed);
+
+const renderSettings = () => renderAt('/more/settings', { '/more/settings': <SettingsPage /> });
+
+test('cambia la unidad, el descanso y la vibración', async () => {
+  const { user } = renderSettings();
+  await user.selectOptions(await screen.findByLabelText('Unidad de peso'), 'lb');
+  await waitFor(async () => expect((await getSettings()).unit).toBe('lb'));
+
+  const rest = screen.getByLabelText('Descanso por defecto (s)');
+  await user.clear(rest);
+  await user.type(rest, '120');
+  await user.tab();
+  await waitFor(async () => expect((await getSettings()).defaultRestSec).toBe(120));
+
+  await user.click(screen.getByLabelText('Vibrar al terminar el descanso'));
+  await waitFor(async () => expect((await getSettings()).vibration).toBe(false));
+});
+
+test('guarda los discos ordenados y sin repetir, y rechaza valores no válidos', async () => {
+  const { user } = renderSettings();
+  const plates = await screen.findByLabelText('Discos disponibles (kg)');
+  expect(plates).toHaveValue('25 20 15 10 5 2,5 1,25');
+  await user.clear(plates);
+  await user.type(plates, '10 20 1,25 20');
+  await user.tab();
+  await waitFor(async () => expect((await getSettings()).availablePlatesKg).toEqual([20, 10, 1.25]));
+
+  await user.clear(plates);
+  await user.type(plates, '10 abc');
+  await user.tab();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Escribe los discos separados por espacios');
+  expect((await getSettings()).availablePlatesKg).toEqual([20, 10, 1.25]);
+});
