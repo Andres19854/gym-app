@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { EmptyState, ErrorAlert, Hint } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
+import { useExerciseMap } from '../../db/exercises';
 import { createRoutine, deleteRoutine, duplicateRoutine, moveRoutine, useRoutines } from '../../db/routines';
+import type { Routine } from '../../db/types';
 
 export function RoutinesPage() {
   const routines = useRoutines();
+  const exerciseMap = useExerciseMap();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
@@ -17,6 +22,14 @@ export function RoutinesPage() {
     navigate(`/routines/${id}`);
   }
 
+  const names = (r: Routine) =>
+    exerciseMap
+      ? r.exercises
+          .map((e) => exerciseMap.get(e.exerciseId)?.name)
+          .filter(Boolean)
+          .join(' · ')
+      : '';
+
   return (
     <>
       <header className="page-header">
@@ -25,46 +38,60 @@ export function RoutinesPage() {
           + Nueva
         </button>
       </header>
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
-        </p>
-      )}
+      {error && <ErrorAlert>{error}</ErrorAlert>}
       {routines?.length === 0 && (
-        <p className="muted">Aún no tienes rutinas. Crea una, por ejemplo «Empuje», «Tirón» o «Pierna».</p>
+        <EmptyState icon="list" title="Sin rutinas todavía">
+          <p>Aún no tienes rutinas. Crea una, por ejemplo «Empuje», «Tirón» o «Pierna».</p>
+          <p className="small">Una rutina es la lista de ejercicios que haces un día, con sus series, repeticiones y descanso.</p>
+          <button className="btn btn-primary btn-lg" onClick={() => run(handleNew)}>
+            <Icon name="plus" size={18} />
+            Crear mi primera rutina
+          </button>
+        </EmptyState>
+      )}
+      {routines && routines.length > 1 && (
+        <Hint>Inicio te propone la siguiente rutina siguiendo este orden. Usa las flechas para cambiarlo.</Hint>
       )}
       {routines?.map((r, i) => (
-        <div key={r.id} className="card">
-          <div className="row between">
-            <Link to={`/routines/${r.id}`} style={{ color: 'inherit' }}>
-              <h2>{r.name}</h2>
-            </Link>
-            <span className="muted small">
-              {r.exercises.length} {r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}
+        <div key={r.id} className="card routine-card">
+          <Link to={`/routines/${r.id}`} className="routine-card-link">
+            <span className="tile-icon" aria-hidden="true">
+              {r.name.trim().charAt(0).toUpperCase() || '·'}
             </span>
-          </div>
-          <div className="row" style={{ flexWrap: 'wrap' }}>
-            <button className="btn btn-sm" aria-label={`Subir ${r.name}`} disabled={i === 0} onClick={() => run(() => moveRoutine(r.id, -1))}>
-              ↑
+            <span className="routine-card-body">
+              <h2>{r.name}</h2>
+              <span className="muted small">
+                {r.exercises.length} {r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}
+              </span>
+              {names(r) && <span className="block routine-card-preview">{names(r)}</span>}
+            </span>
+            <Icon name="chevronRight" size={20} className="chevron" />
+          </Link>
+          <div className="routine-card-actions">
+            <button className="btn btn-sm btn-icon" aria-label={`Subir ${r.name}`} disabled={i === 0} onClick={() => run(() => moveRoutine(r.id, -1))}>
+              <Icon name="arrowUp" size={18} />
             </button>
             <button
-              className="btn btn-sm"
+              className="btn btn-sm btn-icon"
               aria-label={`Bajar ${r.name}`}
               disabled={i === routines.length - 1}
               onClick={() => run(() => moveRoutine(r.id, 1))}
             >
-              ↓
+              <Icon name="arrowDown" size={18} />
             </button>
-            <button className="btn btn-sm" aria-label={`Duplicar ${r.name}`} onClick={() => run(() => duplicateRoutine(r.id))}>
+            <span className="spacer" />
+            <button className="btn btn-sm btn-ghost" aria-label={`Duplicar ${r.name}`} onClick={() => run(() => duplicateRoutine(r.id))}>
+              <Icon name="copy" size={16} />
               Duplicar
             </button>
             <button
-              className="btn btn-sm btn-danger"
+              className="btn btn-sm btn-ghost btn-danger"
               aria-label={`Borrar ${r.name}`}
               onClick={() => {
                 if (window.confirm(`¿Borrar la rutina «${r.name}»?`)) run(() => deleteRoutine(r.id));
               }}
             >
+              <Icon name="trash" size={16} />
               Borrar
             </button>
           </div>

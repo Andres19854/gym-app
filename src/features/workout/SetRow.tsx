@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/NumberInput';
 import { SET_TYPES, type WorkoutSet } from '../../db/types';
 import type { SetPatch } from '../../db/workouts';
@@ -23,7 +24,7 @@ export function SetRow({ set, number, previous, unit, onChange, onToggle }: Prop
 
   return (
     <div className={`set-row ${set.completed ? 'done' : ''}`} data-testid="set-row">
-      <button className="set-type" aria-label={`Tipo de la serie ${number}: ${typeInfo.label}`} onClick={() => onChange({ type: nextType })}>
+      <button className={`set-type t-${typeInfo.id}`} aria-label={`Tipo de la serie ${number}: ${typeInfo.label}`} onClick={() => onChange({ type: nextType })}>
         {typeInfo.id === 'normal' ? number : typeInfo.short}
       </button>
       <span className="set-prev">{previous ? `${formatNumber(toDisplay(previous.weightKg, unit))} × ${previous.reps}` : '—'}</span>
@@ -35,7 +36,7 @@ export function SetRow({ set, number, previous, unit, onChange, onToggle }: Prop
       />
       <NumberInput integer label={`Reps serie ${number}`} value={set.reps} isValid={isValidReps} onCommit={(reps) => onChange({ reps })} />
       <select
-        className="set-type"
+        className={`set-type ${set.rpe === undefined ? 'is-empty' : ''}`}
         aria-label={`RPE serie ${number}`}
         value={set.rpe ?? ''}
         onChange={(e) => onChange({ rpe: e.target.value === '' ? undefined : Number(e.target.value) })}
@@ -48,7 +49,7 @@ export function SetRow({ set, number, previous, unit, onChange, onToggle }: Prop
         ))}
       </select>
       <button className={`check ${set.completed ? 'on' : ''}`} aria-label={`Completar serie ${number}`} aria-pressed={set.completed} onClick={onToggle}>
-        ✓
+        <Icon name="check" size={20} />
       </button>
     </div>
   );

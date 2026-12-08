@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ExercisePicker } from '../../components/ExercisePicker';
+import { EmptyState, ErrorAlert, Hint } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/NumberInput';
 import { db } from '../../db/db';
 import { useExerciseMap } from '../../db/exercises';
@@ -39,9 +41,11 @@ export function RoutineEditorPage() {
   if (!loaded) return null;
   if (!draft) {
     return (
-      <p>
-        Rutina no encontrada. <Link to="/routines">Volver</Link>
-      </p>
+      <EmptyState icon="list" title="No encontrada">
+        <p>
+          Rutina no encontrada. <Link to="/routines">Volver</Link>
+        </p>
+      </EmptyState>
     );
   }
 
@@ -65,46 +69,53 @@ export function RoutineEditorPage() {
       <header className="page-header">
         <h1>Editar rutina</h1>
         <button className="btn btn-primary btn-sm" onClick={() => void save()}>
+          <Icon name="check" size={16} />
           Guardar
         </button>
       </header>
-      <label className="field">
+      <label className="field editor-name">
         Nombre
         <input className="input" value={routine.name} onChange={(e) => setDraft({ ...routine, name: e.target.value })} />
       </label>
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
-        </p>
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {routine.exercises.length > 0 && (
+        <Hint>
+          Para cada ejercicio: cuántas series haces, el rango de repeticiones que buscas (p. ej. 8–12), el descanso entre series en
+          segundos y cuánto peso subir cuando completas el rango.
+        </Hint>
       )}
       {routine.exercises.map((e, i) => {
         const name = nameOf(e.exerciseId);
+        const linked = isLinkedWithNext(routine.exercises, i);
         return (
           <section key={e.exerciseId} aria-label={name} className={`card ${e.supersetGroup ? 'superset-bar' : ''}`}>
-            <div className="row between">
+            <div className="editor-card-head">
+              <span className="index-badge" aria-hidden="true">
+                {i + 1}
+              </span>
               <strong>{name}</strong>
-              <div className="row">
-                <button className="btn btn-sm" aria-label={`Subir ${name}`} disabled={i === 0} onClick={() => setExercises(normalizeSupersets(moveItem(routine.exercises, i, -1)))}>
-                  ↑
+              <div className="row" style={{ gap: 4 }}>
+                <button className="btn btn-sm btn-icon btn-ghost" aria-label={`Subir ${name}`} disabled={i === 0} onClick={() => setExercises(normalizeSupersets(moveItem(routine.exercises, i, -1)))}>
+                  <Icon name="arrowUp" size={18} />
                 </button>
                 <button
-                  className="btn btn-sm"
+                  className="btn btn-sm btn-icon btn-ghost"
                   aria-label={`Bajar ${name}`}
                   disabled={i === routine.exercises.length - 1}
                   onClick={() => setExercises(normalizeSupersets(moveItem(routine.exercises, i, 1)))}
                 >
-                  ↓
+                  <Icon name="arrowDown" size={18} />
                 </button>
                 <button
-                  className="btn btn-sm btn-danger"
+                  className="btn btn-sm btn-icon btn-ghost btn-danger"
                   aria-label={`Quitar ${name}`}
                   onClick={() => setExercises(normalizeSupersets(routine.exercises.filter((_, j) => j !== i)))}
                 >
-                  ✕
+                  <Icon name="x" size={18} />
                 </button>
               </div>
             </div>
-            <div className="grid-5" style={{ marginTop: 8 }}>
+            <div className="editor-fields">
               {FIELDS.map((f) => (
                 <div key={f.key} className="field">
                   <span>{f.label}</span>
@@ -113,14 +124,23 @@ export function RoutineEditorPage() {
               ))}
             </div>
             {i < routine.exercises.length - 1 && (
-              <button className="btn btn-sm btn-block" onClick={() => setExercises(toggleSupersetWithNext(routine.exercises, i, newId))}>
-                {isLinkedWithNext(routine.exercises, i) ? 'Separar del siguiente' : 'Superserie con el siguiente'}
+              <button className={`btn btn-sm btn-block superset-toggle ${linked ? 'is-on' : ''}`} onClick={() => setExercises(toggleSupersetWithNext(routine.exercises, i, newId))}>
+                <Icon name="link" size={16} />
+                {linked ? 'Separar del siguiente' : 'Superserie con el siguiente'}
               </button>
             )}
           </section>
         );
       })}
-      <button className="btn btn-block" onClick={() => setPicking(true)}>
+      {routine.exercises.length > 1 && (
+        <Hint icon="link">Superserie: haces dos ejercicios seguidos, sin descanso entre ellos, y descansas al terminar la ronda.</Hint>
+      )}
+      {routine.exercises.length === 0 && (
+        <EmptyState icon="dumbbell" title="Añade ejercicios">
+          <p>Elige de la biblioteca los ejercicios de esta rutina. Luego podrás ajustar series, repeticiones y descanso.</p>
+        </EmptyState>
+      )}
+      <button className={`btn btn-block ${routine.exercises.length === 0 ? 'btn-primary btn-lg' : ''}`} onClick={() => setPicking(true)}>
         + Añadir ejercicio
       </button>
       {picking && (

@@ -8,6 +8,9 @@ import { getSetsBefore, getWorkoutSets, updateRoutineFromWorkout } from '../../d
 import { formatDuration } from '../../domain/format';
 import { findNewRecords, totalVolume, type RecordHit } from '../../domain/stats';
 import { formatWeight, type Unit } from '../../domain/units';
+import { ErrorAlert } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
+import { Stat } from '../../components/Stat';
 
 function describeRecord(hit: RecordHit, unit: Unit): string {
   switch (hit.kind) {
@@ -46,41 +49,38 @@ export function SummaryPage() {
   const { workout, sets, records } = data;
   const duration = (workout.endedAt ?? Date.now()) - workout.startedAt;
 
+  const completed = sets.filter((s) => s.completed).length;
+  const recordCount = records.reduce((n, r) => n + r.hits.length, 0);
+
   return (
     <>
-      <header className="page-header">
-        <h1>¡Entreno terminado!</h1>
-      </header>
-      <div className="card">
-        <h2>{workout.name}</h2>
-        <div className="stats">
-          <div>
-            <div className="stat-value" aria-label="Duración del entreno">
-              {formatDuration(duration)}
-            </div>
-            <div className="stat-label">duración</div>
-          </div>
-          <div>
-            <div className="stat-value" aria-label="Series completadas">
-              {sets.filter((s) => s.completed).length}
-            </div>
-            <div className="stat-label">series</div>
-          </div>
-          <div>
-            <div className="stat-value" aria-label="Volumen total">
-              {formatWeight(totalVolume(sets), settings.unit)}
-            </div>
-            <div className="stat-label">volumen</div>
-          </div>
+      <div className="summary-hero">
+        <div className="summary-badge" aria-hidden="true">
+          <Icon name={recordCount > 0 ? 'trophy' : 'check'} size={38} />
         </div>
+        <header className="page-header">
+          <h1>¡Entreno terminado!</h1>
+        </header>
+        <p className="summary-sub">
+          <strong>{workout.name}</strong>
+          {recordCount > 0 ? ` · ${recordCount} ${recordCount === 1 ? 'récord nuevo' : 'récords nuevos'}` : ' · buen trabajo'}
+        </p>
+      </div>
+      <div className="stats summary-stats">
+        <Stat icon="clock" tone="accent" value={formatDuration(duration)} valueLabel="Duración del entreno" label="duración" />
+        <Stat icon="check" tone="success" value={completed} valueLabel="Series completadas" label="series" />
+        <Stat icon="weight" value={formatWeight(totalVolume(sets), settings.unit)} valueLabel="Volumen total" label="volumen" />
       </div>
       {records.length > 0 && (
-        <div className="card">
+        <div className="card records mt-4">
           <h2>🏆 Récords</h2>
           <ul className="list">
             {records.flatMap((r) =>
               r.hits.map((hit) => (
                 <li key={`${r.exerciseId}-${hit.kind}`} className="list-item">
+                  <span className="record-icon" aria-hidden="true">
+                    <Icon name={hit.kind === 'volume' ? 'weight' : hit.kind === '1rm' ? 'trophy' : 'trendUp'} size={16} />
+                  </span>
                   {`${exerciseMap?.get(r.exerciseId)?.name ?? 'Ejercicio'}: ${describeRecord(hit, settings.unit)}`}
                 </li>
               )),
@@ -89,24 +89,28 @@ export function SummaryPage() {
         </div>
       )}
       {workout.routineId && (
-        <button className="btn btn-block" disabled={updated}
-          onClick={() => {
-            setError(null);
-            updateRoutineFromWorkout(workout.id).then(
-              () => setUpdated(true),
-              (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
-            );
-          }}
-        >
-          {updated ? 'Rutina actualizada ✓' : 'Actualizar rutina con los pesos de hoy'}
-        </button>
+        <>
+          <button className="btn btn-block mt-4" disabled={updated}
+            onClick={() => {
+              setError(null);
+              updateRoutineFromWorkout(workout.id).then(
+                () => setUpdated(true),
+                (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+              );
+            }}
+          >
+            {updated ? 'Rutina actualizada ✓' : 'Actualizar rutina con los pesos de hoy'}
+          </button>
+          {!updated && (
+            <p className="hint mt-4">
+              <Icon name="info" size={16} />
+              <span>Guarda en la rutina el peso más alto de hoy de cada ejercicio, para que la próxima vez partas de ahí.</span>
+            </p>
+          )}
+        </>
       )}
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
-        </p>
-      )}
-      <button className="btn btn-primary btn-block" onClick={() => navigate('/')}>
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      <button className="btn btn-primary btn-block btn-lg" onClick={() => navigate('/')}>
         Listo
       </button>
     </>

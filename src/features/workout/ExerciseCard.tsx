@@ -1,4 +1,5 @@
 import { SetRow } from './SetRow';
+import { Icon } from '../../components/Icon';
 import type { WorkoutExercise, WorkoutSet } from '../../db/types';
 import type { SetPatch } from '../../db/workouts';
 import { formatClock } from '../../domain/format';
@@ -27,24 +28,43 @@ function suggestionText(s: Suggestion, unit: Unit): string {
 
 export function ExerciseCard(p: Props) {
   return (
-    <section aria-label={p.name} className={`card ${p.entry.supersetGroup ? 'superset-bar' : ''}`}>
-      <div className="row between">
+    <section aria-label={p.name} className={`card exercise-card ${p.entry.supersetGroup ? 'superset-bar' : ''}`}>
+      <div className="exercise-head">
         <div>
           <h2>{p.name}</h2>
-          <div className="muted small">
-            {p.entry.repMin}–{p.entry.repMax} reps · descanso {formatClock(p.entry.restSec)}
-            {p.entry.supersetGroup ? ' · 🔗 Superserie' : ''}
+          <div className="tags">
+            <span className="tag">
+              {p.entry.repMin}–{p.entry.repMax} reps
+            </span>
+            <span className="tag">
+              <Icon name="clock" size={12} />
+              descanso {formatClock(p.entry.restSec)}
+            </span>
+            {p.entry.supersetGroup ? (
+              <span className="tag tag-superset">
+                <Icon name="link" size={12} />
+                Superserie
+              </span>
+            ) : null}
           </div>
         </div>
-        <button className="btn btn-ghost" aria-label={`Opciones de ${p.name}`} onClick={p.onOpenMenu}>
-          ⋯
+        <button className="btn btn-ghost btn-icon" aria-label={`Opciones de ${p.name}`} onClick={p.onOpenMenu}>
+          <Icon name="more" size={22} />
         </button>
       </div>
-      {p.entry.note && <p className="muted small">📝 {p.entry.note}</p>}
+      {p.entry.note && (
+        <p className="exercise-note small">
+          <Icon name="note" size={14} />
+          <span>{p.entry.note}</span>
+        </p>
+      )}
       {p.suggestion && (
-        <button className="chip chip-accent" onClick={p.onApplySuggestion}>
-          {suggestionText(p.suggestion, p.unit)}
-        </button>
+        <div className="suggestion">
+          <button className="chip chip-accent" onClick={p.onApplySuggestion}>
+            {suggestionText(p.suggestion, p.unit)}
+          </button>
+          <p className="suggestion-caption">Sugerencia según tu última sesión. Tócala para rellenar las series.</p>
+        </div>
       )}
       <div className="set-head" aria-hidden="true">
         <span>Serie</span>
@@ -65,7 +85,7 @@ export function ExerciseCard(p: Props) {
           onToggle={() => p.onToggleSet(s)}
         />
       ))}
-      <button className="btn btn-sm btn-block" onClick={p.onAddSet}>
+      <button className="btn btn-sm btn-block add-set" onClick={p.onAddSet}>
         + Serie
       </button>
     </section>

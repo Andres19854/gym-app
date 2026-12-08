@@ -6,6 +6,8 @@ import { ExerciseMenu, type MenuAction } from './ExerciseMenu';
 import { unlockRestAudio } from './restAlert';
 import { useRestTimerContext } from './RestTimerProvider';
 import { ExercisePicker } from '../../components/ExercisePicker';
+import { EmptyState, ErrorAlert } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { useNow } from '../../components/useNow';
 import { useExerciseMap } from '../../db/exercises';
 import { useSettings } from '../../db/settings';
@@ -77,10 +79,12 @@ export function ActiveWorkoutPage() {
         <header className="page-header">
           <h1>Entreno</h1>
         </header>
-        <p className="muted">No hay ningún entreno en curso.</p>
-        <Link className="btn btn-primary" to="/">
-          Ir a Entrenar
-        </Link>
+        <EmptyState icon="dumbbell" title="Sin entreno activo">
+          <p>No hay ningún entreno en curso.</p>
+          <Link className="btn btn-primary" to="/">
+            Ir a Entrenar
+          </Link>
+        </EmptyState>
       </>
     );
   }
@@ -88,6 +92,7 @@ export function ActiveWorkoutPage() {
   if (setsResult?.workoutId !== workout.id) return null;
   const sets = setsResult.sets;
   const w = workout;
+  const doneCount = sets.filter((s) => s.completed).length;
   const setsOf = (exerciseId: string) => sets.filter((s) => s.exerciseId === exerciseId);
   const nameOf = (exerciseId: string) => exerciseMap?.get(exerciseId)?.name ?? 'Ejercicio';
 
@@ -183,23 +188,69 @@ export function ActiveWorkoutPage() {
 
   return (
     <div onClick={unlockRestAudio}>
-      <header className="page-header">
-        <div>
+      <header className="workout-header">
+        <div className="workout-header-top">
           <h1>{w.name}</h1>
-          <span className="muted" aria-label="Duración">
-            ⏱ {formatDuration(now - w.startedAt)}
-          </span>
+          <button className="btn btn-primary" onClick={() => run(handleFinish)}>
+            <Icon name="check" size={18} />
+            Terminar
+          </button>
         </div>
-        <button className="btn btn-primary" onClick={() => run(handleFinish)}>
-          Terminar
-        </button>
+        <div className="workout-meta">
+          <span className="elapsed" aria-label="Duración">
+            <Icon name="clock" size={16} />
+            {formatDuration(now - w.startedAt)}
+          </span>
+          {sets.length > 0 && (
+            <>
+              <span className="progress" aria-hidden="true">
+                <span style={{ width: `${(doneCount / sets.length) * 100}%` }} />
+              </span>
+              <span className="progress-label">
+                {doneCount}/{sets.length} series
+              </span>
+            </>
+          )}
+        </div>
       </header>
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
-        </p>
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {w.exercises.length === 0 && (
+        <EmptyState icon="dumbbell" title="Entreno vacío">
+          <p>Añade tu primer ejercicio para empezar.</p>
+          <p className="small">Elige uno de la biblioteca; podrás añadir más cuando quieras.</p>
+        </EmptyState>
       )}
-      {w.exercises.length === 0 && <p className="muted">Añade tu primer ejercicio para empezar.</p>}
+      {w.exercises.length > 0 && (
+        <details className="help">
+          <summary>
+            <Icon name="info" size={18} />
+            ¿Cómo se apunta una serie?
+            <Icon name="chevronDown" size={18} className="help-chevron" />
+          </summary>
+          <dl>
+            <div>
+              <dt>Anterior</dt>
+              <dd>Lo que hiciste en esa serie la última vez (peso × repeticiones). Úsalo como referencia.</dd>
+            </div>
+            <div>
+              <dt>{settings.unit} y Reps</dt>
+              <dd>Escribe el peso que has levantado y cuántas repeticiones has hecho.</dd>
+            </div>
+            <div>
+              <dt>RPE (opcional)</dt>
+              <dd>Cuánto te ha costado, de 6 a 10. 10 = no podías hacer ni una más; 8 = te quedaban unas 2.</dd>
+            </div>
+            <div>
+              <dt>Marcar la serie</dt>
+              <dd>Toca la casilla de la derecha al terminar: la serie se guarda y empieza el descanso.</dd>
+            </div>
+            <div>
+              <dt>Número de serie</dt>
+              <dd>Tócalo para cambiar el tipo: C calentamiento, D dropset (bajas el peso sin descansar), F al fallo.</dd>
+            </div>
+          </dl>
+        </details>
+      )}
       {w.exercises.map((entry) => {
         const exercise = exerciseMap?.get(entry.exerciseId);
         const exerciseSets = setsOf(entry.exerciseId);
@@ -235,10 +286,10 @@ export function ActiveWorkoutPage() {
           />
         );
       })}
-      <button className="btn btn-block" onClick={() => setPicker({ mode: 'add' })}>
+      <button className={`btn btn-block ${w.exercises.length === 0 ? 'btn-primary btn-lg' : ''}`} onClick={() => setPicker({ mode: 'add' })}>
         + Añadir ejercicio
       </button>
-      <button className="btn btn-block btn-ghost btn-danger" onClick={handleDiscard}>
+      <button className="btn btn-block btn-ghost btn-danger mt-4" onClick={handleDiscard}>
         Descartar entreno
       </button>
       {menuFor && menuIndex !== -1 && (
