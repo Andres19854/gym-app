@@ -1,0 +1,45 @@
+import { screen } from '@testing-library/react';
+import { SummaryPage } from './SummaryPage';
+import { db } from '../../db/db';
+import { resetAndSeed } from '../../test/db';
+import { createFinishedWorkout, createRoutineWith } from '../../test/factories';
+import { renderAt } from '../../test/render';
+
+beforeEach(resetAndSeed);
+
+const DAY = 86_400_000;
+const renderSummary = (id: string) => renderAt(`/workout/summary/${id}`, { '/workout/summary/:id': <SummaryPage /> });
+
+test('muestra estadísticas y récords, y actualiza la rutina', async () => {
+  const routineId = await createRoutineWith('Pecho', [{ exerciseId: 'press-banca', sets: 1 }]);
+  const start = Date.now() - 7 * DAY;
+  await createFinishedWorkout({ startedAt: start, routineId, sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
+  const id = await createFinishedWorkout({
+    startedAt: start + 3 * DAY,
+    routineId,
+    sets: [
+      { exerciseId: 'press-banca', weightKg: 40, reps: 10, type: 'warmup' },
+      { exerciseId: 'press-banca', weightKg: 70, reps: 8 },
+    ],
+  });
+  const { user } = renderSummary(id);
+  expect(await screen.findByRole('heading', { name: '¡Entreno terminado!' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Duración del entreno')).toHaveTextContent('1:00:00');
+  expect(screen.getByLabelText('Series completadas')).toHaveTextContent('2');
+  expect(screen.getByLabelText('Volumen total')).toHaveTextContent('560 kg');
+  expect(await screen.findByText('Press de banca: nuevo 1RM estimado: 88,67 kg')).toBeInTheDocument();
+  expect(screen.getByText('Press de banca: más peso para 8 reps: 70 kg')).toBeInTheDocument();
+  expect(screen.getByText('Press de banca: más volumen en una sesión: 560 kg')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Actualizar rutina con los pesos de hoy' }));
+  expect(await screen.findByRole('button', { name: 'Rutina actualizada ✓' })).toBeDisabled();
+  expect((await db.routines.get(routineId))?.exercises[0].targetWeightKg).toBe(70);
+
+  await user.click(screen.getByRole('button', { name: 'Listo' }));
+  expect((await screen.findByTestId('location')).textContent).toBe('/');
+});
+
+test('entreno inexistente', async () => {
+  renderSummary('no-existe');
+  expect(await screen.findByText('Entreno no encontrado.')).toBeInTheDocument();
+});

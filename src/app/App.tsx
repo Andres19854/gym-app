@@ -7,6 +7,7 @@ import { ProgressPage } from '../features/progress/ProgressPage';
 import { BodyPage } from '../features/body/BodyPage';
 import { MorePage } from '../features/more/MorePage';
 import { ActiveWorkoutPage } from '../features/workout/ActiveWorkoutPage';
+import { SummaryPage } from '../features/workout/SummaryPage';
 import { LibraryPage } from '../features/more/LibraryPage';
 
 export function AppRoutes() {
@@ -22,6 +23,7 @@ export function AppRoutes() {
           <Route path="/more" element={<MorePage />} />
           <Route path="/more/library" element={<LibraryPage />} />
           <Route path="/workout" element={<ActiveWorkoutPage />} />
+          <Route path="/workout/summary/:id" element={<SummaryPage />} />
         </Routes>
       </main>
       <BottomNav />
