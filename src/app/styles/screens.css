@@ -920,3 +920,54 @@ select.set-type.is-empty {
   padding: 0 0 0 var(--sp-5);
   color: var(--text);
 }
+
+/* Fase 2: Progreso — calendario */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+.calendar-header h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+}
+.calendar th {
+  padding: var(--sp-1) 0;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--text-3);
+}
+.calendar td {
+  padding: 0;
+}
+.calendar-day {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.calendar-day.trained {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 750;
+}
+.calendar-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
