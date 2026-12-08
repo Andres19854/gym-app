@@ -1,0 +1,54 @@
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './ErrorBoundary';
+import { RestTimerProvider } from '../features/workout/RestTimerProvider';
+import { BottomNav } from './BottomNav';
+import { StartPage } from '../features/workout/StartPage';
+import { RoutinesPage } from '../features/routines/RoutinesPage';
+import { RoutineEditorPage } from '../features/routines/RoutineEditorPage';
+import { ProgressPage } from '../features/progress/ProgressPage';
+import { BodyPage } from '../features/body/BodyPage';
+import { MorePage } from '../features/more/MorePage';
+import { ActiveWorkoutPage } from '../features/workout/ActiveWorkoutPage';
+import { SummaryPage } from '../features/workout/SummaryPage';
+import { LibraryPage } from '../features/more/LibraryPage';
+import { PlatesPage } from '../features/more/PlatesPage';
+import { SettingsPage } from '../features/more/SettingsPage';
+import { BackupPage } from '../features/more/BackupPage';
+
+export function AppRoutes() {
+  const location = useLocation();
+  return (
+    <div className="app">
+      <main className="app-main">
+        <RestTimerProvider>
+          <ErrorBoundary resetKey={location.pathname}>
+            <Routes>
+              <Route path="/" element={<StartPage />} />
+              <Route path="/routines" element={<RoutinesPage />} />
+              <Route path="/routines/:id" element={<RoutineEditorPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/body" element={<BodyPage />} />
+              <Route path="/more" element={<MorePage />} />
+              <Route path="/more/library" element={<LibraryPage />} />
+              <Route path="/more/plates" element={<PlatesPage />} />
+              <Route path="/more/settings" element={<SettingsPage />} />
+              <Route path="/more/backup" element={<BackupPage />} />
+              <Route path="/workout" element={<ActiveWorkoutPage />} />
+              <Route path="/workout/summary/:id" element={<SummaryPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </ErrorBoundary>
+        </RestTimerProvider>
+      </main>
+      <BottomNav />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <HashRouter>
+      <AppRoutes />
+    </HashRouter>
+  );
+}
