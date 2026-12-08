@@ -17,14 +17,27 @@ export function BackupPage() {
     setMessage(null);
     try {
       const backup = await exportBackup(includePhotos);
-      const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = backupFileName(backup.exportedAt);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const json = JSON.stringify(backup);
+      const fileName = backupFileName(backup.exportedAt);
+      const file = new File([json], fileName, { type: 'application/json' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        // iPhone/Android: hoja de compartir (Archivos, Drive…). Solo cuenta como copia hecha si se completa.
+        try {
+          await navigator.share({ files: [file], title: fileName });
+        } catch (e) {
+          if (e instanceof DOMException && e.name === 'AbortError') return;
+          throw e;
+        }
+      } else {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      }
       await markBackupDone();
       setMessage('Copia exportada. Guárdala en un lugar seguro, por ejemplo en Google Drive.');
     } catch (e) {

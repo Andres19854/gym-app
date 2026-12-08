@@ -1,7 +1,7 @@
 import { blobToDataUrl, dataUrlToBlob, exportBackup, importBackup, markBackupDone } from './backup';
 import { db } from './db';
 import { createExercise } from './exercises';
-import { getSettings } from './settings';
+import { getSettings, updateSettings } from './settings';
 import { validateBackup } from '../domain/backup';
 import { resetAndSeed, resetDb } from '../test/db';
 import { createFinishedWorkout, createRoutineWith } from '../test/factories';
@@ -99,4 +99,15 @@ test('con includesPhotos reemplaza las fotos con Blobs convertidos', async () =>
   expect(rows[0]).not.toHaveProperty('dataUrl');
   expect(rows[0].blob.type).toBe('text/plain');
   put.mockRestore();
+});
+
+test('importar conserva la fecha de última copia más reciente', async () => {
+  const backup = await exportBackup(false);
+  await updateSettings({ lastBackupAt: backup.exportedAt + 5_000 });
+  await importBackup(backup);
+  expect((await getSettings()).lastBackupAt).toBe(backup.exportedAt + 5_000);
+
+  await updateSettings({ lastBackupAt: 1 });
+  await importBackup(backup);
+  expect((await getSettings()).lastBackupAt).toBe(backup.exportedAt);
 });

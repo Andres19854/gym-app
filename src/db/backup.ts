@@ -1,5 +1,5 @@
 import { db } from './db';
-import { updateSettings } from './settings';
+import { getSettings, updateSettings } from './settings';
 import type { ProgressPhoto } from './types';
 import { BACKUP_APP, BACKUP_VERSION, type BackupFile } from '../domain/backup';
 
@@ -47,6 +47,7 @@ export async function exportBackup(includePhotos: boolean): Promise<BackupFile> 
 export async function importBackup(backup: BackupFile): Promise<void> {
   const photos: ProgressPhoto[] = backup.data.photos.map(({ dataUrl, ...rest }) => ({ ...rest, blob: dataUrlToBlob(dataUrl) }));
   await db.transaction('rw', db.tables, async () => {
+    const currentLastBackupAt = (await db.settings.get('settings'))?.lastBackupAt ?? 0;
     await Promise.all([db.exercises.clear(), db.routines.clear(), db.workouts.clear(), db.sets.clear(), db.bodyLogs.clear(), db.settings.clear()]);
     await db.exercises.bulkPut(backup.data.exercises);
     await db.routines.bulkPut(backup.data.routines);
@@ -54,6 +55,8 @@ export async function importBackup(backup: BackupFile): Promise<void> {
     await db.sets.bulkPut(backup.data.sets);
     await db.bodyLogs.bulkPut(backup.data.bodyLogs);
     await db.settings.bulkPut(backup.data.settings);
+    // La copia recién restaurada cuenta como copia hecha, pero nunca retrocedemos la fecha.
+    await db.settings.put({ ...(await getSettings()), lastBackupAt: Math.max(currentLastBackupAt, backup.exportedAt) });
     if (backup.includesPhotos) {
       await db.photos.clear();
       await db.photos.bulkPut(photos);

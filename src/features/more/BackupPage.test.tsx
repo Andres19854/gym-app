@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { BackupPage } from './BackupPage';
 import { exportBackup } from '../../db/backup';
 import { db } from '../../db/db';
@@ -70,4 +70,42 @@ test('un fallo inesperado al exportar muestra un mensaje claro', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo exportar la copia.');
   tx.mockRestore();
   spy.mockRestore();
+});
+
+describe('compartir (móvil)', () => {
+  afterEach(() => {
+    delete (navigator as Partial<Navigator>).canShare;
+    delete (navigator as Partial<Navigator>).share;
+  });
+  const stubShare = (share: () => Promise<void>) => {
+    const fns = { canShare: vi.fn(() => true), share: vi.fn(share) };
+    Object.defineProperty(navigator, 'canShare', { value: fns.canShare, configurable: true });
+    Object.defineProperty(navigator, 'share', { value: fns.share, configurable: true });
+    return fns;
+  };
+
+  test('si se puede compartir, usa la hoja de compartir y guarda la fecha al terminar', async () => {
+    const { share } = stubShare(() => Promise.resolve());
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { user } = renderBackup();
+    await user.click(await screen.findByRole('button', { name: 'Exportar sin fotos' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Copia exportada');
+    expect(share).toHaveBeenCalledTimes(1);
+    const arg = (share.mock.calls[0] as unknown as [ShareData])[0];
+    expect(arg.files?.[0].type).toBe('application/json');
+    expect(arg.files?.[0].name).toMatch(/^gym-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(click).not.toHaveBeenCalled();
+    expect((await getSettings()).lastBackupAt).toEqual(expect.any(Number));
+  });
+
+  test('cancelar la hoja de compartir no marca la copia ni muestra error', async () => {
+    const { share } = stubShare(() => Promise.reject(new DOMException('cancelado', 'AbortError')));
+    const { user } = renderBackup();
+    await user.click(await screen.findByRole('button', { name: 'Exportar sin fotos' }));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Exportar sin fotos' })).toBeEnabled());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect((await getSettings()).lastBackupAt).toBeUndefined();
+  });
 });
