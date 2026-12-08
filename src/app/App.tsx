@@ -1,4 +1,5 @@
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './ErrorBoundary';
 import { BottomNav } from './BottomNav';
 import { StartPage } from '../features/workout/StartPage';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
@@ -14,23 +15,27 @@ import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
 
 export function AppRoutes() {
+  const location = useLocation();
   return (
     <div className="app">
       <main className="app-main">
-        <Routes>
-          <Route path="/" element={<StartPage />} />
-          <Route path="/routines" element={<RoutinesPage />} />
-          <Route path="/routines/:id" element={<RoutineEditorPage />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/body" element={<BodyPage />} />
-          <Route path="/more" element={<MorePage />} />
-          <Route path="/more/library" element={<LibraryPage />} />
-          <Route path="/more/plates" element={<PlatesPage />} />
-          <Route path="/more/settings" element={<SettingsPage />} />
-          <Route path="/more/backup" element={<BackupPage />} />
-          <Route path="/workout" element={<ActiveWorkoutPage />} />
-          <Route path="/workout/summary/:id" element={<SummaryPage />} />
-        </Routes>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Routes>
+            <Route path="/" element={<StartPage />} />
+            <Route path="/routines" element={<RoutinesPage />} />
+            <Route path="/routines/:id" element={<RoutineEditorPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/body" element={<BodyPage />} />
+            <Route path="/more" element={<MorePage />} />
+            <Route path="/more/library" element={<LibraryPage />} />
+            <Route path="/more/plates" element={<PlatesPage />} />
+            <Route path="/more/settings" element={<SettingsPage />} />
+            <Route path="/more/backup" element={<BackupPage />} />
+            <Route path="/workout" element={<ActiveWorkoutPage />} />
+            <Route path="/workout/summary/:id" element={<SummaryPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       <BottomNav />
     </div>

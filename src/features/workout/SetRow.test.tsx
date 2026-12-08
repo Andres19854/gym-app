@@ -46,3 +46,8 @@ test('en lb convierte al mostrar y al guardar', async () => {
   await user.tab();
   expect(onChange.mock.calls[0][0].weightKg).toBeCloseTo(102.06, 2);
 });
+
+test('un tipo de serie desconocido se trata como normal', () => {
+  render(<SetRow set={{ ...set, type: 'rara' as never }} number={2} unit="kg" onChange={vi.fn()} onToggle={vi.fn()} />);
+  expect(screen.getByRole('button', { name: 'Tipo de la serie 2: Normal' })).toHaveTextContent('2');
+});

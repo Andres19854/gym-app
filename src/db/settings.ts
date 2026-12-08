@@ -12,8 +12,13 @@ export const DEFAULT_SETTINGS: Settings = {
   vibration: true,
 };
 
+// Copia nueva con los valores por defecto para lo que falte en lo guardado (nunca se reparte DEFAULT_SETTINGS).
+function withDefaults(stored?: Partial<Settings>): Settings {
+  return { ...DEFAULT_SETTINGS, availablePlatesKg: [...DEFAULT_SETTINGS.availablePlatesKg], ...stored };
+}
+
 export async function getSettings(): Promise<Settings> {
-  return (await db.settings.get('settings')) ?? DEFAULT_SETTINGS;
+  return withDefaults(await db.settings.get('settings'));
 }
 
 export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>): Promise<void> {
@@ -21,6 +26,8 @@ export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>): Prom
   await db.settings.put({ ...current, ...patch, id: 'settings' });
 }
 
+const INITIAL_SETTINGS = withDefaults();
+
 export function useSettings(): Settings {
-  return useLiveQuery(() => getSettings(), [], DEFAULT_SETTINGS);
+  return useLiveQuery(() => getSettings(), [], INITIAL_SETTINGS);
 }

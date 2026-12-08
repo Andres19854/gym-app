@@ -32,3 +32,12 @@ test('updateSettings guarda cambios parciales', async () => {
   expect(s.barKg).toBe(15);
   expect(s.defaultRestSec).toBe(90);
 });
+
+test('getSettings completa los campos que falten sin compartir el objeto por defecto', async () => {
+  await db.settings.put({ id: 'settings', unit: 'lb' } as never);
+  const s = await getSettings();
+  expect(s.unit).toBe('lb');
+  expect(s.availablePlatesKg).toEqual(DEFAULT_SETTINGS.availablePlatesKg);
+  expect(s.availablePlatesKg).not.toBe(DEFAULT_SETTINGS.availablePlatesKg);
+  expect(await getSettings()).not.toBe(await getSettings());
+});

@@ -1,4 +1,4 @@
-import type { BodyLog, Exercise, ProgressPhoto, Routine, Settings, Workout, WorkoutSet } from '../db/types';
+import { SET_TYPES, type BodyLog, type Exercise, type ProgressPhoto, type Routine, type Settings, type Workout, type WorkoutSet } from '../db/types';
 import { isoDate } from './format';
 
 export const BACKUP_APP = 'gym-app';
@@ -51,6 +51,23 @@ export function validateBackup(input: unknown): ValidationResult {
   const sets = data.sets as Record<string, unknown>[];
   if (!sets.every((s) => typeof s.workoutId === 'string' && typeof s.exerciseId === 'string' && typeof s.weightKg === 'number' && typeof s.reps === 'number')) {
     return { ok: false, error: 'Series no válidas' };
+  }
+  const setTypes: string[] = SET_TYPES.map((t) => t.id);
+  if (!sets.every((s) => typeof s.type === 'string' && setTypes.includes(s.type) && typeof s.completed === 'boolean')) {
+    return { ok: false, error: 'Series no válidas' };
+  }
+  const exercises = data.exercises as Record<string, unknown>[];
+  if (!exercises.every((e) => Array.isArray(e.secondaryMuscles))) return { ok: false, error: 'Ejercicios no válidos' };
+  const routines = data.routines as Record<string, unknown>[];
+  if (!routines.every((r) => Array.isArray(r.exercises) && r.exercises.every((e) => isObject(e) && typeof e.exerciseId === 'string'))) {
+    return { ok: false, error: 'Rutinas no válidas' };
+  }
+  const workouts = data.workouts as Record<string, unknown>[];
+  if (!workouts.every((w) => Array.isArray(w.exercises) && typeof w.startedAt === 'number' && (w.status === 'in_progress' || w.status === 'finished'))) {
+    return { ok: false, error: 'Entrenos no válidos' };
+  }
+  if (workouts.filter((w) => w.status === 'in_progress').length > 1) {
+    return { ok: false, error: 'La copia tiene más de un entreno en curso' };
   }
   const photos = data.photos as Record<string, unknown>[];
   if (!photos.every((p) => typeof p.dataUrl === 'string')) return { ok: false, error: 'Fotos no válidas' };

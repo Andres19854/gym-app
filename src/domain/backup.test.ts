@@ -43,9 +43,15 @@ test('summarizeBackup y backupFileName', () => {
     ...b,
     data: {
       ...b.data,
-      workouts: [{ id: 'a' }, { id: 'b' }],
-      routines: [{ id: 'r' }],
-      exercises: [{ id: 'x', isCustom: true }, { id: 'y', isCustom: false }],
+      workouts: [
+        { id: 'a', exercises: [], startedAt: 1, status: 'finished' },
+        { id: 'b', exercises: [], startedAt: 2, status: 'finished' },
+      ],
+      routines: [{ id: 'r', exercises: [] }],
+      exercises: [
+        { id: 'x', isCustom: true, secondaryMuscles: [] },
+        { id: 'y', isCustom: false, secondaryMuscles: [] },
+      ],
     },
   });
   if (!result.ok) throw new Error(result.error);
@@ -59,4 +65,30 @@ test('rechaza fotos con data URL dañada', () => {
   expect(validateBackup({ ...b, data: { ...b.data, photos: bad } })).toEqual({ ok: false, error: 'La copia tiene fotos dañadas.' });
   const good = [{ id: 'p', date: 1, pose: 'frente', dataUrl: 'data:image/png;base64,aG9sYQ==' }];
   expect(validateBackup({ ...b, data: { ...b.data, photos: good } }).ok).toBe(true);
+});
+
+test('rechaza campos que las pantallas necesitan', () => {
+  const b = valid();
+  const withData = (patch: Record<string, unknown>) => validateBackup({ ...b, data: { ...b.data, ...patch } });
+  const set = { id: 's', workoutId: 'w', exerciseId: 'e', weightKg: 1, reps: 1, type: 'normal', completed: true };
+  const workout = { id: 'w', exercises: [], startedAt: 1, status: 'finished' };
+  expect(withData({ sets: [set], workouts: [workout] }).ok).toBe(true);
+  expect(withData({ sets: [{ ...set, type: 'rara' }] })).toEqual({ ok: false, error: 'Series no válidas' });
+  expect(withData({ sets: [{ ...set, completed: 'sí' }] })).toEqual({ ok: false, error: 'Series no válidas' });
+  expect(withData({ exercises: [{ id: 'x' }] })).toEqual({ ok: false, error: 'Ejercicios no válidos' });
+  expect(withData({ routines: [{ id: 'r' }] })).toEqual({ ok: false, error: 'Rutinas no válidas' });
+  expect(withData({ routines: [{ id: 'r', exercises: [{ sets: 3 }] }] })).toEqual({ ok: false, error: 'Rutinas no válidas' });
+  expect(withData({ workouts: [{ ...workout, exercises: undefined }] })).toEqual({ ok: false, error: 'Entrenos no válidos' });
+  expect(withData({ workouts: [{ ...workout, status: 'raro' }] })).toEqual({ ok: false, error: 'Entrenos no válidos' });
+  expect(withData({ workouts: [{ ...workout, startedAt: '1' }] })).toEqual({ ok: false, error: 'Entrenos no válidos' });
+});
+
+test('rechaza más de un entreno en curso', () => {
+  const b = valid();
+  const w = (id: string) => ({ id, exercises: [], startedAt: 1, status: 'in_progress' });
+  expect(validateBackup({ ...b, data: { ...b.data, workouts: [w('a')] } }).ok).toBe(true);
+  expect(validateBackup({ ...b, data: { ...b.data, workouts: [w('a'), w('b')] } })).toEqual({
+    ok: false,
+    error: 'La copia tiene más de un entreno en curso',
+  });
 });

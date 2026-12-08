@@ -19,3 +19,12 @@ test('muestra las 5 pestañas y navega entre ellas', async () => {
   await user.click(within(nav).getByRole('link', { name: /Cuerpo/ }));
   expect(screen.getByRole('heading', { level: 1, name: 'Cuerpo' })).toBeInTheDocument();
 });
+
+test('una ruta desconocida redirige al inicio', async () => {
+  render(
+    <MemoryRouter initialEntries={['/no-existe']}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole('heading', { level: 1, name: 'Entrenar' })).toBeInTheDocument();
+});

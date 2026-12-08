@@ -16,14 +16,15 @@ interface Props {
 }
 
 export function SetRow({ set, number, previous, unit, onChange, onToggle }: Props) {
-  const typeIndex = SET_TYPES.findIndex((t) => t.id === set.type);
+  const found = SET_TYPES.findIndex((t) => t.id === set.type);
+  const typeIndex = found === -1 ? 0 : found; // tipo desconocido → como «normal»
   const typeInfo = SET_TYPES[typeIndex];
   const nextType = SET_TYPES[(typeIndex + 1) % SET_TYPES.length].id;
 
   return (
     <div className={`set-row ${set.completed ? 'done' : ''}`} data-testid="set-row">
       <button className="set-type" aria-label={`Tipo de la serie ${number}: ${typeInfo.label}`} onClick={() => onChange({ type: nextType })}>
-        {set.type === 'normal' ? number : typeInfo.short}
+        {typeInfo.id === 'normal' ? number : typeInfo.short}
       </button>
       <span className="set-prev">{previous ? `${formatNumber(toDisplay(previous.weightKg, unit))} × ${previous.reps}` : '—'}</span>
       <NumberInput
