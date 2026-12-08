@@ -37,3 +37,13 @@ test('el detalle de un entreno tiene ruta', async () => {
   );
   expect(await screen.findByRole('heading', { name: 'Entreno no encontrado' })).toBeInTheDocument();
 });
+
+test('el progreso de un ejercicio tiene ruta (carga perezosa)', async () => {
+  render(
+    <MemoryRouter initialEntries={['/progress/exercise/no-existe']}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  // la primera importación del chunk (con Recharts) puede tardar más que el timeout por defecto de 1 s
+  expect(await screen.findByRole('heading', { name: 'Ejercicio no encontrado' }, { timeout: 5000 })).toBeInTheDocument();
+});

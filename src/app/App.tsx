@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
 import { RestTimerProvider } from '../features/workout/RestTimerProvider';
@@ -16,6 +17,9 @@ import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
 
+// Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
+const ExerciseProgressPage = lazy(() => import('../features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })));
+
 export function AppRoutes() {
   const location = useLocation();
   return (
@@ -29,6 +33,14 @@ export function AppRoutes() {
               <Route path="/routines/:id" element={<RoutineEditorPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/progress/workout/:id" element={<WorkoutDetailPage />} />
+              <Route
+                path="/progress/exercise/:id"
+                element={
+                  <Suspense fallback={null}>
+                    <ExerciseProgressPage />
+                  </Suspense>
+                }
+              />
               <Route path="/body" element={<BodyPage />} />
               <Route path="/more" element={<MorePage />} />
               <Route path="/more/library" element={<LibraryPage />} />
