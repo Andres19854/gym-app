@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { unlockRestAudio } from './restAlert';
 
 const KEY = 'gym-rest-timer';
 
@@ -54,6 +55,7 @@ export function useRestTimer(onFinish?: () => void): RestTimerState {
   }, [state]);
 
   const start = useCallback((sec: number) => {
+    unlockRestAudio();
     const value = { endAt: Date.now() + sec * 1000, totalSec: sec };
     write(value);
     setNow(Date.now());
