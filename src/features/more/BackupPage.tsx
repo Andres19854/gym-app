@@ -145,7 +145,7 @@ export function BackupPage() {
         Exportar sin fotos
       </button>
 
-      <h2 className="section-title" style={{ marginTop: 32 }}>Restaurar</h2>
+      <h2 className="section-title mt-8">Restaurar</h2>
       <p className="hint">
         <Icon name="info" size={16} />
         <span>Elige un archivo de copia (.json) exportado antes. Verás lo que contiene antes de reemplazar nada.</span>

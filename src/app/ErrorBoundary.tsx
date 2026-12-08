@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="empty-icon" aria-hidden="true">
           <Icon name="alert" size={30} />
         </div>
-        <h1 style={{ fontSize: 'var(--fs-xl)', marginBottom: 8 }}>Algo ha fallado</h1>
+        <h1 className="empty-title">Algo ha fallado</h1>
         <p>Ha ocurrido un error inesperado. Tus datos siguen guardados en este móvil.</p>
         <button className="btn btn-primary btn-block" onClick={this.goHome}>
           Volver al inicio

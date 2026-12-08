@@ -6,7 +6,8 @@
   --surface-2: #1d2027;
   --surface-3: #272b34;
   --overlay: rgba(5, 6, 8, 0.72);
-  --glass: rgba(14, 15, 19, 0.82);
+  --glass: rgba(14, 15, 19, 0.95);
+  --glass-raised: rgba(24, 26, 32, 0.96);
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.13);
 
@@ -20,25 +21,61 @@
   --accent-hover: #ff7d45;
   --accent-ink: #1a0b03;
   --accent-text: #ff9a6b;
+  --accent-2: #ff9a4d;
+  --accent-deep: #e04e14;
+  --accent-wash: rgba(255, 107, 44, 0.07);
   --accent-soft: rgba(255, 107, 44, 0.14);
-  --accent-line: rgba(255, 107, 44, 0.45);
+  --accent-tint: rgba(255, 107, 44, 0.22);
   --accent-glow: rgba(255, 107, 44, 0.28);
+  --accent-strong: rgba(255, 107, 44, 0.32);
+  --accent-line: rgba(255, 107, 44, 0.45);
+  --accent-pulse: rgba(255, 107, 44, 0.55);
+  --hero-from: #22180f;
+  --hero-mid: #17130f;
+  --hero-line: rgba(255, 140, 90, 0.18);
 
   /* Semánticos */
   --success: #34d97b;
   --success-ink: #03170b;
   --success-soft: rgba(52, 217, 123, 0.13);
   --success-line: rgba(52, 217, 123, 0.4);
+  --success-glow: rgba(52, 217, 123, 0.6);
+  --success-text: #c9f5dc;
   --gold: #ffc940;
   --gold-soft: rgba(255, 201, 64, 0.12);
   --gold-line: rgba(255, 201, 64, 0.35);
   --warning: #ffb547;
   --warning-soft: rgba(255, 181, 71, 0.12);
+  --warning-line: rgba(255, 181, 71, 0.3);
+  --warning-edge: rgba(255, 181, 71, 0.5);
+  --warning-text: #ffe2b8;
   --danger: #ff5c70;
   --danger-soft: rgba(255, 92, 112, 0.12);
+  --danger-line: rgba(255, 92, 112, 0.3);
+  --danger-edge: rgba(255, 92, 112, 0.5);
+  --danger-text: #ffd0d6;
   --info: #7cb2ff;
   --info-soft: rgba(124, 178, 255, 0.12);
+  --info-line: rgba(124, 178, 255, 0.25);
   --violet: #b59cff;
+  --violet-soft: rgba(181, 156, 255, 0.13);
+  --violet-line: rgba(181, 156, 255, 0.3);
+  --violet-edge: rgba(181, 156, 255, 0.5);
+
+  /* Ilustración de la calculadora: acero y colores de competición (texto encima ≥ 4.5:1) */
+  --steel-light: #e3e6ec;
+  --steel: #c9ced8;
+  --steel-dark: #7d838f;
+  --plate-25: #d32f41;
+  --plate-20: #2f6fe0;
+  --plate-15: #f0c419;
+  --plate-10: #2aa760;
+  --plate-5: #eef0f3;
+  --plate-2-5: #c8303f;
+  --plate-1-25: #aab0bb;
+  --plate-small: #8b919c;
+  --plate-ink-light: #ffffff;
+  --plate-ink-dark: #15171c;
 
   /* Espaciado (escala de 4 px) */
   --sp-1: 4px;
@@ -67,7 +104,6 @@
   --fs-lg: 1.25rem; /* 20 */
   --fs-xl: 1.625rem; /* 26 */
   --fs-2xl: 2.125rem; /* 34 */
-  --fs-3xl: 2.75rem; /* 44 */
 
   /* Sombras y elevación */
   --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.4);

@@ -27,9 +27,8 @@ export function ExercisePicker({ onPick, onClose, excludeIds = [] }: Props) {
         onChange={(e) => setQuery(e.target.value)}
       />
       <select
-        className="select"
+        className="select picker-filter"
         aria-label="Músculo"
-        style={{ marginTop: 8, marginBottom: 8 }}
         value={muscle}
         onChange={(e) => setMuscle(e.target.value as Muscle | '')}
       >

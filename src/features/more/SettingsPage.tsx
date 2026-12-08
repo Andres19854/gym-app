@@ -55,7 +55,7 @@ export function SettingsPage() {
       </header>
       <h2 className="section-title">Unidades</h2>
       <div className="card">
-        <div className="field" style={{ marginBottom: 0 }}>
+        <div className="field mb-0">
           <span>Unidad de peso</span>
           <select
             className="select"
@@ -92,7 +92,7 @@ export function SettingsPage() {
             />
           </div>
         </div>
-        <p className="field-hint" style={{ margin: 0 }}>
+        <p className="field-hint m-0">
           Descanso: segundos entre series. Incremento: cuánto peso subir cuando completas todas las repeticiones.
         </p>
       </div>
@@ -102,7 +102,7 @@ export function SettingsPage() {
           <span>Peso de la barra (kg)</span>
           <NumberInput label="Peso de la barra (kg)" value={s.barKg} isValid={(n) => n <= 50} onCommit={(n) => void save({ barKg: n })} />
         </div>
-        <div className="field" style={{ marginBottom: 0 }}>
+        <div className="field mb-0">
           <span>Discos disponibles (kg)</span>
           <input
             className={`input ${platesError ? 'invalid' : ''}`}
@@ -118,7 +118,7 @@ export function SettingsPage() {
       {saveError && <ErrorAlert>{saveError}</ErrorAlert>}
       {platesError && <ErrorAlert>{platesError}</ErrorAlert>}
       <h2 className="section-title">Descanso</h2>
-      <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
+      <div className="card card-toggle">
         <label className="toggle-row">
           <input type="checkbox" checked={s.vibration} onChange={(e) => void save({ vibration: e.target.checked })} />
           Vibrar al terminar el descanso

@@ -68,7 +68,7 @@ export function SummaryPage() {
       </div>
       <div className="stats summary-stats">
         <Stat icon="clock" tone="accent" value={formatDuration(duration)} valueLabel="Duración del entreno" label="duración" />
-        <Stat icon="check" tone="success" value={completed} valueLabel="Series completadas" label="series" />
+        <Stat icon="check" tone="success" value={completed} valueLabel="Series completadas" label={completed === 1 ? 'serie' : 'series'} />
         <Stat icon="weight" value={formatWeight(totalVolume(sets), settings.unit)} valueLabel="Volumen total" label="volumen" />
       </div>
       {records.length > 0 && (

@@ -25,7 +25,7 @@ body {
   overscroll-behavior-y: none;
   /* Brillo cálido muy sutil en la parte alta: da profundidad sin distraer */
   background:
-    radial-gradient(120% 60% at 50% -10%, rgba(255, 107, 44, 0.07), transparent 60%),
+    radial-gradient(120% 60% at 50% -10%, var(--accent-wash), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -152,19 +152,34 @@ h2 {
   flex-direction: column;
   gap: var(--sp-2);
 }
-.num {
-  font-variant-numeric: tabular-nums;
-}
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-3);
 }
+.grid-flush {
+  gap: 0;
+}
+.stack-tight {
+  gap: var(--sp-1);
+}
+.row-tight {
+  gap: var(--sp-1);
+}
+.mt-2 {
+  margin-top: var(--sp-2);
+}
 .mt-4 {
   margin-top: var(--sp-4);
 }
-.text-danger {
-  color: var(--danger);
+.mt-8 {
+  margin-top: var(--sp-8);
+}
+.mb-0 {
+  margin-bottom: 0;
+}
+.m-0 {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

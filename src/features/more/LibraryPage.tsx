@@ -29,7 +29,7 @@ export function LibraryPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <div className="stack" style={{ marginTop: 8, gap: 4 }}>
+      <div className="stack stack-tight mt-2">
         <select className="select" aria-label="Músculo" value={muscle} onChange={(e) => setMuscle(e.target.value as Muscle | '')}>
           <option value="">Todos los músculos</option>
           {MUSCLES.map((m) => (
@@ -49,23 +49,25 @@ export function LibraryPage() {
           <p>Prueba con otra palabra, elige «Todos los músculos» o crea tu propio ejercicio con «+ Nuevo».</p>
         </EmptyState>
       )}
-      <ul className="list list-group">
-        {list.map((e) => (
-          <li key={e.id} className="list-item">
-            <button className="link" aria-label={e.archived ? `${e.name} (archivado)` : e.name} onClick={() => setEditing(e)}>
-              <span className="block list-title">
-                {e.name}
-                {e.archived ? ' (archivado)' : ''}
-              </span>
-              <span className="block list-meta">
-                {muscleLabel(e.primaryMuscle)} · {equipmentLabel(e.equipment)}
-                {e.isCustom ? ' · Propio' : ''}
-              </span>
-            </button>
-            <Icon name="chevronRight" size={20} className="chevron" />
-          </li>
-        ))}
-      </ul>
+      {list.length > 0 && (
+        <ul className="list list-group">
+          {list.map((e) => (
+            <li key={e.id} className="list-item">
+              <button className="link" aria-label={e.archived ? `${e.name} (archivado)` : e.name} onClick={() => setEditing(e)}>
+                <span className="block list-title">
+                  {e.name}
+                  {e.archived ? ' (archivado)' : ''}
+                </span>
+                <span className="block list-meta">
+                  {muscleLabel(e.primaryMuscle)} · {equipmentLabel(e.equipment)}
+                  {e.isCustom ? ' · Propio' : ''}
+                </span>
+              </button>
+              <Icon name="chevronRight" size={20} className="chevron" />
+            </li>
+          ))}
+        </ul>
+      )}
       {editing && <ExerciseSheet exercise={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   );

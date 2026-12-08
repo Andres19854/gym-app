@@ -67,6 +67,8 @@ export function StartPage() {
           .filter(Boolean)
           .join(' · ')
       : '';
+  const days = trainedDaysThisWeek(data.starts, now);
+  const streak = weekStreak(data.starts, now);
   const countLabel = (n: number) => `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`;
 
   return (
@@ -144,9 +146,9 @@ export function StartPage() {
       )}
       <h2 className="section-title">Esta semana</h2>
       <div className="stats">
-        <Stat icon="calendar" tone="accent" value={trainedDaysThisWeek(data.starts, now)} valueLabel="Días entrenados esta semana" label="días esta semana" />
+        <Stat icon="calendar" tone="accent" value={days} valueLabel="Días entrenados esta semana" label={days === 1 ? 'día esta semana' : 'días esta semana'} />
         <Stat icon="weight" value={formatWeight(Math.round(data.weekVolume), settings.unit)} valueLabel="Volumen esta semana" label="volumen semanal" />
-        <Stat icon="flame" tone="gold" value={weekStreak(data.starts, now)} valueLabel="Racha en semanas" label="semanas seguidas" />
+        <Stat icon="flame" tone="gold" value={streak} valueLabel="Racha en semanas" label={streak === 1 ? 'semana seguida' : 'semanas seguidas'} />
       </div>
       {!active && routines.length > 0 && (
         <>

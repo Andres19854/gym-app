@@ -55,7 +55,7 @@ export function ExerciseSheet({ exercise, onClose }: { exercise?: Exercise; onCl
           </label>
           <fieldset className="field">
             <legend>Músculos secundarios</legend>
-            <div className="grid-2" style={{ gap: 0 }}>
+            <div className="grid-2 grid-flush">
               {MUSCLES.filter((m) => m.id !== primaryMuscle).map((m) => (
                 <label key={m.id} className="check-option">
                   <input type="checkbox" className="checkbox" checked={secondary.includes(m.id)} onChange={() => toggleSecondary(m.id)} />

@@ -94,7 +94,7 @@ export function RoutineEditorPage() {
                 {i + 1}
               </span>
               <strong>{name}</strong>
-              <div className="row" style={{ gap: 4 }}>
+              <div className="row row-tight">
                 <button className="btn btn-sm btn-icon btn-ghost" aria-label={`Subir ${name}`} disabled={i === 0} onClick={() => setExercises(normalizeSupersets(moveItem(routine.exercises, i, -1)))}>
                   <Icon name="arrowUp" size={18} />
                 </button>

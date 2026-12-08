@@ -207,7 +207,7 @@ export function ActiveWorkoutPage() {
                 <span style={{ width: `${(doneCount / sets.length) * 100}%` }} />
               </span>
               <span className="progress-label">
-                {doneCount}/{sets.length} series
+                {doneCount}/{sets.length} {sets.length === 1 ? 'serie' : 'series'}
               </span>
             </>
           )}

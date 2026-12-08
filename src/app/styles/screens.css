@@ -8,10 +8,10 @@
   margin-bottom: var(--sp-3);
   border-radius: var(--r-xl);
   background:
-    radial-gradient(130% 90% at 100% 0%, rgba(255, 107, 44, 0.32), transparent 55%),
-    radial-gradient(90% 80% at 0% 100%, rgba(255, 70, 40, 0.12), transparent 60%),
-    linear-gradient(160deg, #22180f 0%, #17130f 45%, var(--surface-1) 100%);
-  border: 1px solid rgba(255, 140, 90, 0.18);
+    radial-gradient(130% 90% at 100% 0%, var(--accent-strong), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, var(--accent-soft), transparent 60%),
+    linear-gradient(160deg, var(--hero-from) 0%, var(--hero-mid) 45%, var(--surface-1) 100%);
+  border: 1px solid var(--hero-line);
   box-shadow: var(--shadow-2);
 }
 .hero::after {
@@ -47,6 +47,11 @@
 }
 .hero .btn-primary {
   width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  padding-block: 12px;
+  overflow-wrap: anywhere;
 }
 .hero-empty .hero-title {
   font-size: var(--fs-xl);
@@ -73,7 +78,7 @@
   margin-bottom: var(--sp-3);
   border-radius: var(--r-xl);
   background:
-    radial-gradient(120% 120% at 100% 0%, rgba(255, 107, 44, 0.22), transparent 60%),
+    radial-gradient(120% 120% at 100% 0%, var(--accent-tint), transparent 60%),
     var(--surface-1);
   border: 1px solid var(--accent-line);
   box-shadow: var(--shadow-2);
@@ -99,11 +104,11 @@
 }
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 44, 0.55);
+    box-shadow: 0 0 0 0 var(--accent-pulse);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 8px rgba(255, 107, 44, 0);
+    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -130,7 +135,7 @@
   text-overflow: ellipsis;
 }
 .routine-row .btn-sm {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 14px;
 }
 
@@ -170,7 +175,6 @@
   gap: 6px;
   padding: 10px var(--sp-3);
   border-top: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.015);
 }
 .routine-card-actions .spacer {
   flex: 1;
@@ -237,9 +241,9 @@
   margin-top: var(--sp-3);
 }
 .superset-toggle.is-on {
-  --btn-bg: rgba(181, 156, 255, 0.12);
+  --btn-bg: var(--violet-soft);
   --btn-fg: var(--violet);
-  --btn-border: rgba(181, 156, 255, 0.3);
+  --btn-border: var(--violet-line);
 }
 
 /* Superseries: barra lateral violeta que une los ejercicios */
@@ -249,7 +253,7 @@
   border-bottom-left-radius: 8px;
 }
 .tag-superset {
-  background: rgba(181, 156, 255, 0.13);
+  background: var(--violet-soft);
   color: var(--violet);
 }
 
@@ -312,7 +316,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #ff9a4d);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
   transition: width 300ms var(--ease);
 }
 .progress-label {
@@ -369,7 +373,7 @@
 .set-head,
 .set-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 60px 46px 46px 46px;
+  grid-template-columns: 44px minmax(0, 1fr) 60px 46px 46px 46px;
   gap: 4px;
   align-items: center;
 }
@@ -382,9 +386,9 @@
 .set-head {
   margin-top: var(--sp-3);
   padding: 6px 2px 6px;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-3);
   text-align: center;
@@ -408,7 +412,7 @@
 .set-row.done .input-num,
 .set-row.done select.set-type {
   background: transparent;
-  color: #d6f8e4;
+  color: var(--success-text);
 }
 select.set-type {
   appearance: none;
@@ -427,35 +431,48 @@ select.set-type {
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
+/* Botón de 44×44 (zona táctil) con el círculo de 30 px dibujado dentro */
 button.set-type {
-  justify-self: center;
+  --ring: var(--border-strong);
+  --fill: transparent;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   font-size: var(--fs-sm);
   background: transparent;
+  border: 0;
   color: var(--text-2);
+}
+button.set-type::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
   border-radius: 50%;
-  width: 30px;
-  min-height: 30px;
-  height: 30px;
-  border-color: var(--border-strong);
+  border: 1px solid var(--ring);
+  background: var(--fill);
 }
 button.set-type.t-warmup {
+  --ring: var(--warning-edge);
+  --fill: var(--warning-soft);
   color: var(--warning);
-  border-color: rgba(255, 181, 71, 0.5);
-  background: var(--warning-soft);
 }
 button.set-type.t-dropset {
+  --ring: var(--violet-edge);
+  --fill: var(--violet-soft);
   color: var(--violet);
-  border-color: rgba(181, 156, 255, 0.5);
-  background: rgba(181, 156, 255, 0.12);
 }
 button.set-type.t-failure {
+  --ring: var(--danger-edge);
+  --fill: var(--danger-soft);
   color: var(--danger);
-  border-color: rgba(255, 92, 112, 0.5);
-  background: var(--danger-soft);
 }
 .set-row.done button.set-type {
+  --ring: var(--success-line);
   color: var(--success);
-  border-color: var(--success-line);
 }
 select.set-type {
   color: var(--text);
@@ -475,6 +492,9 @@ select.set-type.is-empty {
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+}
+.set-row.done .set-prev {
+  color: var(--text-2);
 }
 .check {
   display: grid;
@@ -497,14 +517,14 @@ select.set-type.is-empty {
   background: var(--success);
   border-color: var(--success);
   color: var(--success-ink);
-  box-shadow: 0 6px 16px -6px rgba(52, 217, 123, 0.6);
+  box-shadow: 0 6px 16px -6px var(--success-glow);
 }
 .add-set {
   border-style: dashed;
   --btn-bg: transparent;
   --btn-border: var(--border-strong);
   --btn-fg: var(--text-2);
-  min-height: 40px;
+  min-height: var(--tap);
 }
 
 /* Temporizador de descanso flotante */
@@ -526,11 +546,11 @@ select.set-type.is-empty {
   gap: 6px;
   padding: 8px 8px 8px 18px;
   border-radius: var(--r-pill);
-  background: rgba(24, 26, 32, 0.94);
+  background: var(--glass-raised);
   -webkit-backdrop-filter: saturate(160%) blur(20px);
   backdrop-filter: saturate(160%) blur(20px);
   border: 1px solid var(--accent-line);
-  box-shadow: var(--shadow-3), 0 0 0 4px rgba(255, 107, 44, 0.06);
+  box-shadow: var(--shadow-3), 0 0 0 4px var(--accent-wash);
   z-index: 20;
   overflow: hidden;
   animation: timer-in 200ms var(--ease);
@@ -577,7 +597,7 @@ select.set-type.is-empty {
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(90deg, rgba(255, 107, 44, 0.08), rgba(255, 107, 44, 0.2));
+  background: linear-gradient(90deg, var(--accent-wash), var(--accent-tint));
   box-shadow: inset 0 -3px 0 var(--accent);
   transition: width 1s linear;
   pointer-events: none;
@@ -595,11 +615,11 @@ select.set-type.is-empty {
   height: 76px;
   margin: 0 auto var(--sp-4);
   border-radius: 26px;
-  background: radial-gradient(circle at 30% 25%, #ff9a5c, var(--accent) 60%, #e04e14);
+  background: radial-gradient(circle at 30% 25%, var(--accent-2), var(--accent) 60%, var(--accent-deep));
   color: var(--accent-ink);
   box-shadow:
-    0 0 0 8px rgba(255, 107, 44, 0.1),
-    0 0 0 18px rgba(255, 107, 44, 0.05),
+    0 0 0 8px var(--accent-soft),
+    0 0 0 18px var(--accent-wash),
     0 20px 40px -10px var(--accent-glow);
 }
 .summary-hero h1 {
@@ -619,7 +639,7 @@ select.set-type.is-empty {
 .records {
   border-color: var(--gold-line);
   background:
-    radial-gradient(120% 100% at 100% 0%, rgba(255, 201, 64, 0.1), transparent 60%),
+    radial-gradient(120% 100% at 100% 0%, var(--gold-soft), transparent 60%),
     var(--surface-1);
 }
 .records h2 {
@@ -675,14 +695,14 @@ select.set-type.is-empty {
   min-width: 20px;
   height: 9px;
   border-radius: 5px 0 0 5px;
-  background: linear-gradient(180deg, #d9dde4, #7d838f);
+  background: linear-gradient(180deg, var(--steel), var(--steel-dark));
 }
 .barbell-collar {
   flex: none;
   width: 12px;
   height: 36px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #c9ced8, #6f7580);
+  background: linear-gradient(180deg, var(--steel), var(--steel-dark));
 }
 .barbell-plates {
   display: flex;
@@ -695,28 +715,28 @@ select.set-type.is-empty {
   width: 34px;
   height: 15px;
   border-radius: 0 6px 6px 0;
-  background: linear-gradient(180deg, #e3e6ec, #8d939e);
+  background: linear-gradient(180deg, var(--steel-light), var(--steel-dark));
 }
 .plate {
   display: block;
   width: 18px;
   height: 80px;
   border-radius: 4px;
-  background: var(--plate-bg, #5b616c);
+  background: var(--plate-bg, var(--plate-small));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
     inset 4px 0 0 rgba(255, 255, 255, 0.12),
     inset -3px 0 0 rgba(0, 0, 0, 0.18);
 }
 /* Colores de competición según el peso (kg) */
-.p-25 { --plate-bg: #e5384a; --plate-fg: #fff; }
-.p-20 { --plate-bg: #2f6fe0; --plate-fg: #fff; }
-.p-15 { --plate-bg: #f0c419; --plate-fg: #1c1600; }
-.p-10 { --plate-bg: #2aa760; --plate-fg: #fff; }
-.p-5 { --plate-bg: #eef0f3; --plate-fg: #15171c; }
-.p-2-5 { --plate-bg: #c8303f; --plate-fg: #fff; }
-.p-1-25 { --plate-bg: #aab0bb; --plate-fg: #15171c; }
-.p-small { --plate-bg: #8b919c; --plate-fg: #15171c; }
+.p-25 { --plate-bg: var(--plate-25); --plate-fg: var(--plate-ink-light); }
+.p-20 { --plate-bg: var(--plate-20); --plate-fg: var(--plate-ink-light); }
+.p-15 { --plate-bg: var(--plate-15); --plate-fg: var(--plate-ink-dark); }
+.p-10 { --plate-bg: var(--plate-10); --plate-fg: var(--plate-ink-dark); }
+.p-5 { --plate-bg: var(--plate-5); --plate-fg: var(--plate-ink-dark); }
+.p-2-5 { --plate-bg: var(--plate-2-5); --plate-fg: var(--plate-ink-light); }
+.p-1-25 { --plate-bg: var(--plate-1-25); --plate-fg: var(--plate-ink-dark); }
+.p-small { --plate-bg: var(--plate-small); --plate-fg: var(--plate-ink-dark); }
 .plate.p-25 { height: 140px; width: 22px; }
 .plate.p-20 { height: 140px; width: 20px; }
 .plate.p-15 { height: 124px; width: 18px; }
@@ -781,7 +801,7 @@ select.set-type.is-empty {
   max-width: 616px;
   margin: 0 auto;
   z-index: 40;
-  background: rgba(24, 30, 44, 0.96);
+  background: var(--glass-raised);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: var(--shadow-3);
@@ -798,7 +818,7 @@ select.set-type.is-empty {
   }
   .set-head,
   .set-row {
-    grid-template-columns: 32px minmax(0, 1fr) 58px 44px 44px 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 58px 44px 44px 44px;
     gap: 4px;
   }
   h1 {
