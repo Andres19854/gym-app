@@ -6,6 +6,7 @@ import { RoutineEditorPage } from '../features/routines/RoutineEditorPage';
 import { ProgressPage } from '../features/progress/ProgressPage';
 import { BodyPage } from '../features/body/BodyPage';
 import { MorePage } from '../features/more/MorePage';
+import { ActiveWorkoutPage } from '../features/workout/ActiveWorkoutPage';
 import { LibraryPage } from '../features/more/LibraryPage';
 
 export function AppRoutes() {
@@ -20,6 +21,7 @@ export function AppRoutes() {
           <Route path="/body" element={<BodyPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="/more/library" element={<LibraryPage />} />
+          <Route path="/workout" element={<ActiveWorkoutPage />} />
         </Routes>
       </main>
       <BottomNav />
