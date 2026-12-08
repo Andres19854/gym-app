@@ -74,7 +74,8 @@ test('añade un ejercicio y termina el entreno', async () => {
   await user.type(screen.getByLabelText('Buscar ejercicio'), 'sentadilla');
   await user.click(await screen.findByRole('button', { name: 'Sentadilla' }));
   const card = await screen.findByRole('region', { name: 'Sentadilla' });
-  await user.click(within(card).getByRole('button', { name: 'Completar serie 1' }));
+  // Las series nuevas llegan en una consulta en vivo aparte: la tarjeta puede pintarse un instante sin filas.
+  await user.click(await within(card).findByRole('button', { name: 'Completar serie 1' }));
   await waitFor(() =>
     expect(within(card).getByRole('button', { name: 'Completar serie 1' })).toHaveAttribute('aria-pressed', 'true'),
   );

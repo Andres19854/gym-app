@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { parseDecimal } from '../domain/validation';
 
 interface Props {
@@ -17,11 +17,15 @@ export function NumberInput({ value, onCommit, label, isValid = () => true, inte
   const shown = toText(value);
   const [text, setText] = useState(shown);
   const [invalid, setInvalid] = useState(false);
+  const [lastShown, setLastShown] = useState(shown);
 
-  useEffect(() => {
+  // Resincroniza con el valor externo durante el render (no en un efecto): un efecto también corre tras el
+  // montaje y pisaba lo tecleado si el usuario editaba antes de que se ejecutara.
+  if (shown !== lastShown) {
+    setLastShown(shown);
     setText(shown);
     setInvalid(false);
-  }, [shown]);
+  }
 
   function commit() {
     const n = parseDecimal(text);
