@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db';
 import { useExerciseMap } from '../../db/exercises';
 import { useSettings } from '../../db/settings';
@@ -81,7 +81,9 @@ export function SummaryPage() {
                   <span className="record-icon" aria-hidden="true">
                     <Icon name={hit.kind === 'volume' ? 'weight' : hit.kind === '1rm' ? 'trophy' : 'trendUp'} size={16} />
                   </span>
-                  {`${exerciseMap?.get(r.exerciseId)?.name ?? 'Ejercicio'}: ${describeRecord(hit, settings.unit)}`}
+                  <Link to={`/progress/exercise/${r.exerciseId}`}>
+                    {`${exerciseMap?.get(r.exerciseId)?.name ?? 'Ejercicio'}: ${describeRecord(hit, settings.unit)}`}
+                  </Link>
                 </li>
               )),
             )}
