@@ -2,6 +2,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { BottomNav } from './BottomNav';
 import { StartPage } from '../features/workout/StartPage';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
+import { RoutineEditorPage } from '../features/routines/RoutineEditorPage';
 import { ProgressPage } from '../features/progress/ProgressPage';
 import { BodyPage } from '../features/body/BodyPage';
 import { MorePage } from '../features/more/MorePage';
@@ -14,6 +15,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<StartPage />} />
           <Route path="/routines" element={<RoutinesPage />} />
+          <Route path="/routines/:id" element={<RoutineEditorPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/body" element={<BodyPage />} />
           <Route path="/more" element={<MorePage />} />
