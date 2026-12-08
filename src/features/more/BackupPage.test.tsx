@@ -108,4 +108,20 @@ describe('compartir (móvil)', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect((await getSettings()).lastBackupAt).toBeUndefined();
   });
+
+  test('si la hoja de compartir caduca (NotAllowedError) ofrece "Guardar copia" con un gesto nuevo', async () => {
+    const err = Object.assign(new Error('gesto caducado'), { name: 'NotAllowedError' });
+    const { share } = stubShare(() => Promise.resolve());
+    share.mockRejectedValueOnce(err);
+    const { user } = renderBackup();
+    await user.click(await screen.findByRole('button', { name: 'Exportar sin fotos' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('La copia está lista.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect((await getSettings()).lastBackupAt).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Guardar copia' }));
+    expect(await screen.findByText(/Copia exportada/)).toBeInTheDocument();
+    expect(share).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: 'Guardar copia' })).not.toBeInTheDocument();
+    expect((await getSettings()).lastBackupAt).toEqual(expect.any(Number));
+  });
 });

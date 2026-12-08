@@ -10,11 +10,52 @@ export function BackupPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Copia ya preparada cuyo share caducó (iOS): se comparte con un gesto nuevo.
+  const [ready, setReady] = useState<File | null>(null);
+
+  function download(file: File) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function finishBackup() {
+    await markBackupDone();
+    setReady(null);
+    setMessage('Copia exportada. Guárdala en un lugar seguro, por ejemplo en Google Drive.');
+  }
+
+  function handleSaveReady() {
+    const file = ready;
+    if (!file) return;
+    setError(null);
+    setBusy(true);
+    // share() se llama de forma síncrona dentro del clic para tener activación de usuario fresca.
+    navigator
+      .share({ files: [file], title: file.name })
+      .then(finishBackup, async (e: unknown) => {
+        if ((e as Error)?.name === 'AbortError') return;
+        console.error(e);
+        download(file);
+        await finishBackup();
+      })
+      .catch((e) => {
+        console.error(e);
+        setError('No se pudo exportar la copia.');
+      })
+      .finally(() => setBusy(false));
+  }
 
   async function handleExport(includePhotos: boolean) {
     setBusy(true);
     setError(null);
     setMessage(null);
+    setReady(null);
     try {
       const backup = await exportBackup(includePhotos);
       const json = JSON.stringify(backup);
@@ -25,21 +66,18 @@ export function BackupPage() {
         try {
           await navigator.share({ files: [file], title: fileName });
         } catch (e) {
-          if (e instanceof DOMException && e.name === 'AbortError') return;
+          const name = (e as Error)?.name;
+          if (name === 'AbortError') return;
+          if (name === 'NotAllowedError') {
+            setReady(file);
+            return;
+          }
           throw e;
         }
       } else {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        download(file);
       }
-      await markBackupDone();
-      setMessage('Copia exportada. Guárdala en un lugar seguro, por ejemplo en Google Drive.');
+      await finishBackup();
     } catch (e) {
       console.error(e);
       setError('No se pudo exportar la copia.');
@@ -126,6 +164,14 @@ export function BackupPage() {
           </button>
           <button className="btn btn-block" onClick={() => setPending(null)}>
             Cancelar
+          </button>
+        </div>
+      )}
+      {ready && (
+        <div className="card" style={{ marginTop: 12 }}>
+          <p role="status">La copia está lista.</p>
+          <button className="btn btn-primary btn-block" disabled={busy} onClick={handleSaveReady}>
+            Guardar copia
           </button>
         </div>
       )}

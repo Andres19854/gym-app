@@ -26,6 +26,12 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   private goHome = () => {
+    const hash = window.location.hash;
+    if (hash === '' || hash === '#' || hash === '#/') {
+      // Ya estamos en la raíz: restablecer solo volvería a pintar la misma página rota.
+      window.location.reload();
+      return;
+    }
     window.location.hash = '#/';
     this.setState({ failed: false });
   };
