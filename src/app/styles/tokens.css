@@ -1,0 +1,96 @@
+/* Design tokens — tema oscuro único. Cambia aquí la identidad visual. */
+:root {
+  /* Superficies (de más profunda a más elevada) */
+  --bg: #0b0c0f;
+  --surface-1: #15171c;
+  --surface-2: #1d2027;
+  --surface-3: #272b34;
+  --overlay: rgba(5, 6, 8, 0.72);
+  --glass: rgba(14, 15, 19, 0.82);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+
+  /* Texto (AA sobre --surface-1 y --bg) */
+  --text: #f4f5f7;
+  --text-2: #a3a9b6;
+  --text-3: #858b98;
+
+  /* Acento único: naranja brasa. Sobre él, texto oscuro (contraste 7:1). */
+  --accent: #ff6b2c;
+  --accent-hover: #ff7d45;
+  --accent-ink: #1a0b03;
+  --accent-text: #ff9a6b;
+  --accent-soft: rgba(255, 107, 44, 0.14);
+  --accent-line: rgba(255, 107, 44, 0.45);
+  --accent-glow: rgba(255, 107, 44, 0.28);
+
+  /* Semánticos */
+  --success: #34d97b;
+  --success-ink: #03170b;
+  --success-soft: rgba(52, 217, 123, 0.13);
+  --success-line: rgba(52, 217, 123, 0.4);
+  --gold: #ffc940;
+  --gold-soft: rgba(255, 201, 64, 0.12);
+  --gold-line: rgba(255, 201, 64, 0.35);
+  --warning: #ffb547;
+  --warning-soft: rgba(255, 181, 71, 0.12);
+  --danger: #ff5c70;
+  --danger-soft: rgba(255, 92, 112, 0.12);
+  --info: #7cb2ff;
+  --info-soft: rgba(124, 178, 255, 0.12);
+  --violet: #b59cff;
+
+  /* Espaciado (escala de 4 px) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Radios */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* Tipografía: pila del sistema (SF Pro en iPhone), sin fuentes remotas */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-2xs: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-base: 0.9375rem; /* 15 */
+  --fs-md: 1.0625rem; /* 17 */
+  --fs-lg: 1.25rem; /* 20 */
+  --fs-xl: 1.625rem; /* 26 */
+  --fs-2xl: 2.125rem; /* 34 */
+  --fs-3xl: 2.75rem; /* 44 */
+
+  /* Sombras y elevación */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 50px -12px rgba(0, 0, 0, 0.85);
+  --shadow-accent: 0 8px 24px -8px var(--accent-glow);
+
+  /* Movimiento */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 160ms;
+
+  /* Layout */
+  --nav-h: 64px;
+  --page-x: 16px;
+  --max-w: 640px;
+  --tap: 44px;
+  --tap-sm: 36px;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
