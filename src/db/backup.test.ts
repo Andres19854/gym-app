@@ -54,3 +54,49 @@ test('markBackupDone guarda la fecha', async () => {
   await markBackupDone();
   expect((await getSettings()).lastBackupAt).toEqual(expect.any(Number));
 });
+
+test('importar reemplaza los datos existentes (no los mezcla)', async () => {
+  const oldRoutine = await createRoutineWith('Vieja', [{ exerciseId: 'press-banca' }]);
+  await createFinishedWorkout({ startedAt: 1_000, routineId: oldRoutine, sets: [{ exerciseId: 'press-banca', weightKg: 50, reps: 5 }] });
+  const backup = await exportBackup(false);
+  backup.data.routines = [{ ...backup.data.routines[0], id: 'nueva', name: 'Nueva' }];
+  backup.data.workouts = [];
+  backup.data.sets = [];
+
+  await importBackup(backup);
+  expect((await db.routines.toArray()).map((r) => r.id)).toEqual(['nueva']);
+  expect(await db.workouts.count()).toBe(0);
+  expect(await db.sets.count()).toBe(0);
+});
+
+test('si la importación falla a mitad, la base queda intacta (atómica)', async () => {
+  const routineId = await createRoutineWith('Pecho', [{ exerciseId: 'press-banca' }]);
+  await createFinishedWorkout({ startedAt: 1_000, routineId, sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
+  const backup = await exportBackup(false);
+  const before = { routines: await db.routines.toArray(), workouts: await db.workouts.toArray(), sets: await db.sets.toArray(), ex: await db.exercises.count() };
+
+  const broken = { ...backup, data: { ...backup.data, routines: [], workouts: [], sets: [{ ...backup.data.sets[0], id: {} as unknown as string }] } };
+  await expect(importBackup(broken)).rejects.toThrow();
+  expect(await db.routines.toArray()).toEqual(before.routines);
+  expect(await db.workouts.toArray()).toEqual(before.workouts);
+  expect(await db.sets.toArray()).toEqual(before.sets);
+  expect(await db.exercises.count()).toBe(before.ex);
+});
+
+test('con includesPhotos reemplaza las fotos con Blobs convertidos', async () => {
+  // En jsdom un Blob no se guarda en IndexedDB: se espía bulkPut en lugar de hacer un viaje de ida y vuelta.
+  await db.photos.add({ id: 'vieja', date: 1, pose: 'frente', blob: 'x' as unknown as Blob });
+  const backup = await exportBackup(false);
+  backup.includesPhotos = true;
+  backup.data.photos = [{ id: 'nueva', date: 2, pose: 'lado', dataUrl: 'data:text/plain;base64,aG9sYQ==' }];
+  const put = vi.spyOn(db.photos, 'bulkPut').mockResolvedValue('nueva');
+
+  await importBackup(backup);
+  expect(await db.photos.count()).toBe(0);
+  const rows = put.mock.calls[0][0] as readonly { id?: string; blob: Blob }[];
+  expect(rows).toHaveLength(1);
+  expect(rows[0].id).toBe('nueva');
+  expect(rows[0]).not.toHaveProperty('dataUrl');
+  expect(rows[0].blob.type).toBe('text/plain');
+  put.mockRestore();
+});

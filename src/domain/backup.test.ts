@@ -52,3 +52,11 @@ test('summarizeBackup y backupFileName', () => {
   expect(summarizeBackup(result.backup)).toBe('2 entrenos, 1 rutinas, 1 ejercicios propios, 0 registros corporales y 0 fotos');
   expect(backupFileName(new Date(2026, 11, 8, 10).getTime())).toBe('gym-backup-2026-12-08.json');
 });
+
+test('rechaza fotos con data URL dañada', () => {
+  const b = valid();
+  const bad = [{ id: 'p', date: 1, pose: 'frente', dataUrl: 'data:image/png;base64,@@no-base64@@' }];
+  expect(validateBackup({ ...b, data: { ...b.data, photos: bad } })).toEqual({ ok: false, error: 'La copia tiene fotos dañadas.' });
+  const good = [{ id: 'p', date: 1, pose: 'frente', dataUrl: 'data:image/png;base64,aG9sYQ==' }];
+  expect(validateBackup({ ...b, data: { ...b.data, photos: good } }).ok).toBe(true);
+});

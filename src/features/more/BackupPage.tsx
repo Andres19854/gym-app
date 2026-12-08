@@ -28,7 +28,8 @@ export function BackupPage() {
       await markBackupDone();
       setMessage('Copia exportada. Guárdala en un lugar seguro, por ejemplo en Google Drive.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo exportar la copia');
+      console.error(e);
+      setError('No se pudo exportar la copia.');
     } finally {
       setBusy(false);
     }
@@ -53,12 +54,15 @@ export function BackupPage() {
   async function confirmImport() {
     if (!pending) return;
     setBusy(true);
+    setError(null);
+    setMessage(null);
     try {
       await importBackup(pending);
       setPending(null);
       setMessage('Datos restaurados correctamente.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo importar la copia');
+      console.error(e);
+      setError('No se pudo importar la copia. Tus datos no se han modificado.');
     } finally {
       setBusy(false);
     }

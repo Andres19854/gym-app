@@ -44,3 +44,30 @@ test('un archivo no válido muestra el error', async () => {
   fireEvent.change(input, { target: { files: [jsonFile('esto no es json')] } });
   expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo leer el archivo');
 });
+
+test('un fallo inesperado al importar muestra un mensaje claro y no deja estado obsoleto', async () => {
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const backup = await exportBackup(false);
+  const { user } = renderBackup();
+  fireEvent.change(await screen.findByLabelText('Archivo de copia'), { target: { files: [jsonFile(JSON.stringify(backup))] } });
+  const bulkPut = vi.spyOn(db.sets, 'bulkPut').mockRejectedValue(new Error('InvalidCharacterError boom'));
+  await user.click(await screen.findByRole('button', { name: 'Reemplazar mis datos' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo importar la copia. Tus datos no se han modificado.');
+  expect(screen.getByRole('alert')).not.toHaveTextContent('boom');
+  bulkPut.mockRestore();
+  // Reintento correcto: el aviso anterior desaparece.
+  await user.click(screen.getByRole('button', { name: 'Reemplazar mis datos' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Datos restaurados correctamente.');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  spy.mockRestore();
+});
+
+test('un fallo inesperado al exportar muestra un mensaje claro', async () => {
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const tx = vi.spyOn(db, 'transaction').mockRejectedValue(new Error('boom'));
+  const { user } = renderBackup();
+  await user.click(await screen.findByRole('button', { name: 'Exportar sin fotos' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo exportar la copia.');
+  tx.mockRestore();
+  spy.mockRestore();
+});

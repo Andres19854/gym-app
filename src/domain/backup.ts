@@ -27,6 +27,8 @@ export interface BackupFile {
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; error: string };
 
+const PHOTO_DATA_URL = /^data:[^;,]+;base64,[A-Za-z0-9+/=]*$/;
+
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -52,6 +54,7 @@ export function validateBackup(input: unknown): ValidationResult {
   }
   const photos = data.photos as Record<string, unknown>[];
   if (!photos.every((p) => typeof p.dataUrl === 'string')) return { ok: false, error: 'Fotos no válidas' };
+  if (!photos.every((p) => PHOTO_DATA_URL.test(p.dataUrl as string))) return { ok: false, error: 'La copia tiene fotos dañadas.' };
   return { ok: true, backup: input as unknown as BackupFile };
 }
 
