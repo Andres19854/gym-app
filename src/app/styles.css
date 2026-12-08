@@ -99,3 +99,4 @@ h2 { font-size: 1.15rem; margin: 0 0 8px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .grid-5 .field { font-size: .7rem; margin-bottom: 0; }
+.update-banner { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; max-width: 616px; margin: 0 auto; z-index: 40; }
