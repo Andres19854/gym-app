@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ErrorAlert } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { createExercise, deleteExercise, setExerciseArchived, updateExercise } from '../../db/exercises';
 import { EQUIPMENT, equipmentLabel, MUSCLES, muscleLabel, type Equipment, type Exercise, type Muscle } from '../../db/types';
@@ -53,10 +55,10 @@ export function ExerciseSheet({ exercise, onClose }: { exercise?: Exercise; onCl
           </label>
           <fieldset className="field">
             <legend>Músculos secundarios</legend>
-            <div className="grid-2">
+            <div className="grid-2 grid-flush">
               {MUSCLES.filter((m) => m.id !== primaryMuscle).map((m) => (
-                <label key={m.id} className="row small">
-                  <input type="checkbox" checked={secondary.includes(m.id)} onChange={() => toggleSecondary(m.id)} />
+                <label key={m.id} className="check-option">
+                  <input type="checkbox" className="checkbox" checked={secondary.includes(m.id)} onChange={() => toggleSecondary(m.id)} />
                   {m.label}
                 </label>
               ))}
@@ -65,21 +67,20 @@ export function ExerciseSheet({ exercise, onClose }: { exercise?: Exercise; onCl
         </>
       ) : (
         exercise && (
-          <p className="muted">
+          <p className="hint">
+            <Icon name="info" size={16} />
+            <span>
             {muscleLabel(exercise.primaryMuscle)} · {equipmentLabel(exercise.equipment)}. Los ejercicios precargados no
             se pueden editar, pero puedes archivarlos para ocultarlos.
+            </span>
           </p>
         )
       )}
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
-        </p>
-      )}
-      <div className="stack">
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      <div className="stack mt-4">
         {editable && (
           <button
-            className="btn btn-primary"
+            className="btn btn-primary btn-lg"
             onClick={() => void run(() => (exercise ? updateExercise(exercise.id, input) : createExercise(input)))}
           >
             Guardar
@@ -92,7 +93,7 @@ export function ExerciseSheet({ exercise, onClose }: { exercise?: Exercise; onCl
         )}
         {exercise?.isCustom && (
           <button
-            className="btn btn-danger"
+            className="btn btn-ghost btn-danger"
             onClick={() => {
               if (window.confirm(`¿Borrar «${exercise.name}»?`)) void run(() => deleteExercise(exercise.id));
             }}

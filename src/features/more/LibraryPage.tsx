@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ExerciseSheet } from './ExerciseSheet';
+import { EmptyState } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { filterExercises, useExercises } from '../../db/exercises';
 import { equipmentLabel, MUSCLES, muscleLabel, type Exercise, type Muscle } from '../../db/types';
 
@@ -27,7 +29,7 @@ export function LibraryPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <div className="row" style={{ marginTop: 8 }}>
+      <div className="stack stack-tight mt-2">
         <select className="select" aria-label="Músculo" value={muscle} onChange={(e) => setMuscle(e.target.value as Muscle | '')}>
           <option value="">Todos los músculos</option>
           {MUSCLES.map((m) => (
@@ -36,28 +38,36 @@ export function LibraryPage() {
             </option>
           ))}
         </select>
-        <label className="row small" style={{ whiteSpace: 'nowrap' }}>
+        <label className="toggle-row">
           <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
           Mostrar archivados
         </label>
       </div>
-      {all && <p className="muted small">{list.length} ejercicios</p>}
-      <ul className="list">
-        {list.map((e) => (
-          <li key={e.id} className="list-item">
-            <button className="link" aria-label={e.archived ? `${e.name} (archivado)` : e.name} onClick={() => setEditing(e)}>
-              <span className="block">
-                {e.name}
-                {e.archived ? ' (archivado)' : ''}
-              </span>
-              <span className="block muted small">
-                {muscleLabel(e.primaryMuscle)} · {equipmentLabel(e.equipment)}
-                {e.isCustom ? ' · Propio' : ''}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {all && <p className="section-title">{list.length} ejercicios</p>}
+      {all && list.length === 0 && (
+        <EmptyState icon="search" title="Sin resultados">
+          <p>Prueba con otra palabra, elige «Todos los músculos» o crea tu propio ejercicio con «+ Nuevo».</p>
+        </EmptyState>
+      )}
+      {list.length > 0 && (
+        <ul className="list list-group">
+          {list.map((e) => (
+            <li key={e.id} className="list-item">
+              <button className="link" aria-label={e.archived ? `${e.name} (archivado)` : e.name} onClick={() => setEditing(e)}>
+                <span className="block list-title">
+                  {e.name}
+                  {e.archived ? ' (archivado)' : ''}
+                </span>
+                <span className="block list-meta">
+                  {muscleLabel(e.primaryMuscle)} · {equipmentLabel(e.equipment)}
+                  {e.isCustom ? ' · Propio' : ''}
+                </span>
+              </button>
+              <Icon name="chevronRight" size={20} className="chevron" />
+            </li>
+          ))}
+        </ul>
+      )}
       {editing && <ExerciseSheet exercise={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   );

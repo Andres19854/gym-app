@@ -7,7 +7,7 @@ const svg = await readFile(new URL('favicon.svg', publicDir), 'utf8');
 // Versión "maskable": sin esquinas redondeadas y con el dibujo dentro de la zona segura (80 %).
 const maskable = svg
   .replace('rx="112"', 'rx="0"')
-  .replace('<g fill="#4f8cff">', '<g fill="#4f8cff" transform="translate(76.8 76.8) scale(0.7)">');
+  .replace('<g fill="#ff6b2c">', '<g fill="#ff6b2c" transform="translate(76.8 76.8) scale(0.7)">');
 
 const targets = [
   ['icon-192.png', 192, svg],

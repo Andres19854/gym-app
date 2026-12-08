@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { filterExercises, useExercises } from '../db/exercises';
 import { equipmentLabel, MUSCLES, muscleLabel, type Muscle } from '../db/types';
@@ -26,9 +27,8 @@ export function ExercisePicker({ onPick, onClose, excludeIds = [] }: Props) {
         onChange={(e) => setQuery(e.target.value)}
       />
       <select
-        className="select"
+        className="select picker-filter"
         aria-label="Músculo"
-        style={{ marginTop: 8 }}
         value={muscle}
         onChange={(e) => setMuscle(e.target.value as Muscle | '')}
       >
@@ -43,15 +43,21 @@ export function ExercisePicker({ onPick, onClose, excludeIds = [] }: Props) {
         {list.map((e) => (
           <li key={e.id} className="list-item">
             <button className="link" aria-label={e.name} onClick={() => onPick(e.id)}>
-              <span className="block">{e.name}</span>
-              <span className="block muted small">
+              <span className="block list-title">{e.name}</span>
+              <span className="block list-meta">
                 {muscleLabel(e.primaryMuscle)} · {equipmentLabel(e.equipment)}
               </span>
             </button>
+            <Icon name="plus" size={20} className="chevron" />
           </li>
         ))}
       </ul>
-      {all && list.length === 0 && <p className="muted">No hay resultados.</p>}
+      {all && list.length === 0 && (
+        <div className="empty mt-4">
+          <h2>No hay resultados.</h2>
+          <p>Prueba con otra palabra o elige «Todos los músculos». Si no está, créalo en Más › Biblioteca.</p>
+        </div>
+      )}
     </Sheet>
   );
 }

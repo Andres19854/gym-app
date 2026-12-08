@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ErrorAlert } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { exportBackup, importBackup, markBackupDone } from '../../db/backup';
 import { useSettings } from '../../db/settings';
 import { backupFileName, summarizeBackup, validateBackup, type BackupFile } from '../../domain/backup';
@@ -124,20 +126,32 @@ export function BackupPage() {
       <header className="page-header">
         <h1>Copia de seguridad</h1>
       </header>
-      <p className="muted">
+      <p className="lead">
         Tus datos solo están en este móvil. Exporta una copia de vez en cuando y guárdala fuera (Drive, correo…) para no perderlos si
         cambias de móvil o borras el navegador.
       </p>
-      <p>Última copia: {settings.lastBackupAt ? formatDate(settings.lastBackupAt) : 'nunca'}</p>
-      <button className="btn btn-primary btn-block" disabled={busy} onClick={() => void handleExport(true)}>
+      <div className="card backup-status">
+        <span className={`tile-icon ${settings.lastBackupAt ? 'is-success' : 'is-gold'}`} aria-hidden="true">
+          <Icon name={settings.lastBackupAt ? 'check' : 'alert'} size={20} />
+        </span>
+        <p>Última copia: {settings.lastBackupAt ? formatDate(settings.lastBackupAt) : 'nunca'}</p>
+      </div>
+      <h2 className="section-title">Exportar</h2>
+      <button className="btn btn-primary btn-block btn-lg" disabled={busy} onClick={() => void handleExport(true)}>
+        <Icon name="save" size={18} />
         Exportar todo (con fotos)
       </button>
       <button className="btn btn-block" disabled={busy} onClick={() => void handleExport(false)}>
         Exportar sin fotos
       </button>
 
-      <h2 style={{ marginTop: 24 }}>Restaurar</h2>
+      <h2 className="section-title mt-8">Restaurar</h2>
+      <p className="hint">
+        <Icon name="info" size={16} />
+        <span>Elige un archivo de copia (.json) exportado antes. Verás lo que contiene antes de reemplazar nada.</span>
+      </p>
       <label className="btn btn-block">
+        <Icon name="upload" size={18} />
         Elegir archivo…
         <input
           type="file"
@@ -152,7 +166,7 @@ export function BackupPage() {
         />
       </label>
       {pending && (
-        <div className="card" style={{ marginTop: 12 }}>
+        <div className="card mt-4">
           <p>
             La copia del {formatDate(pending.exportedAt)} contiene {summarizeBackup(pending)}.
           </p>
@@ -162,25 +176,26 @@ export function BackupPage() {
           <button className="btn btn-danger btn-block" disabled={busy} onClick={() => void confirmImport()}>
             Reemplazar mis datos
           </button>
-          <button className="btn btn-block" onClick={() => setPending(null)}>
+          <button className="btn btn-ghost btn-block" onClick={() => setPending(null)}>
             Cancelar
           </button>
         </div>
       )}
       {ready && (
-        <div className="card" style={{ marginTop: 12 }}>
+        <div className="card mt-4">
           <p role="status">La copia está lista.</p>
           <button className="btn btn-primary btn-block" disabled={busy} onClick={handleSaveReady}>
             Guardar copia
           </button>
         </div>
       )}
-      {message && <p role="status">{message}</p>}
-      {error && (
-        <p role="alert" className="btn-danger">
-          {error}
+      {message && (
+        <p role="status" className="notice">
+          <Icon name="check" size={18} />
+          {message}
         </p>
       )}
+      {error && <ErrorAlert>{error}</ErrorAlert>}
     </>
   );
 }

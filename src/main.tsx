@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { UpdatePrompt } from './app/UpdatePrompt';
 import { ensureSeed } from './db/seed';
-import './app/styles.css';
+import './app/styles/index.css';
 
 // Pide al navegador que no borre IndexedDB cuando falte espacio.
 void navigator.storage?.persist?.().catch(() => false);

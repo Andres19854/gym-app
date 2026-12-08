@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Icon } from '../components/Icon';
 
 interface Props {
   children: ReactNode;
@@ -39,9 +40,12 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="card">
-        <h1>Algo ha fallado</h1>
-        <p className="muted">Ha ocurrido un error inesperado. Tus datos siguen guardados en este móvil.</p>
+      <div role="alert" className="empty">
+        <div className="empty-icon" aria-hidden="true">
+          <Icon name="alert" size={30} />
+        </div>
+        <h1 className="empty-title">Algo ha fallado</h1>
+        <p>Ha ocurrido un error inesperado. Tus datos siguen guardados en este móvil.</p>
         <button className="btn btn-primary btn-block" onClick={this.goHome}>
           Volver al inicio
         </button>

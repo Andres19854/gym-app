@@ -1,0 +1,5 @@
+/* Hoja de estilos global: tokens → base → componentes → pantallas */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './screens.css';

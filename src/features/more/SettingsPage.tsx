@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ErrorAlert } from '../../components/Feedback';
 import { NumberInput } from '../../components/NumberInput';
 import { updateSettings, useSettings } from '../../db/settings';
 import type { Settings } from '../../db/types';
@@ -52,71 +53,79 @@ export function SettingsPage() {
       <header className="page-header">
         <h1>Ajustes</h1>
       </header>
-      <div className="field">
-        <span>Unidad de peso</span>
-        <select
-          className="select"
-          aria-label="Unidad de peso"
-          value={s.unit}
-          onChange={(e) => void save({ unit: e.target.value as Settings['unit'] })}
-        >
-          <option value="kg">Kilogramos (kg)</option>
-          <option value="lb">Libras (lb)</option>
-        </select>
-      </div>
-      <div className="grid-2">
-        <div className="field">
-          <span>Descanso por defecto (s)</span>
-          <NumberInput
-            integer
-            label="Descanso por defecto (s)"
-            value={s.defaultRestSec}
-            isValid={(n) => n <= 900}
-            onCommit={(n) => void save({ defaultRestSec: n })}
-          />
-        </div>
-        <div className="field">
-          <span>Incremento por defecto (kg)</span>
-          <NumberInput
-            label="Incremento por defecto (kg)"
-            value={s.defaultIncrementKg}
-            isValid={(n) => n <= 50}
-            onCommit={(n) => void save({ defaultIncrementKg: n })}
-          />
+      <h2 className="section-title">Unidades</h2>
+      <div className="card">
+        <div className="field mb-0">
+          <span>Unidad de peso</span>
+          <select
+            className="select"
+            aria-label="Unidad de peso"
+            value={s.unit}
+            onChange={(e) => void save({ unit: e.target.value as Settings['unit'] })}
+          >
+            <option value="kg">Kilogramos (kg)</option>
+            <option value="lb">Libras (lb)</option>
+          </select>
+          <span className="field-hint">Los pesos se guardan siempre en kg; cambiar la unidad solo cambia cómo se muestran.</span>
         </div>
       </div>
-      <div className="field">
-        <span>Peso de la barra (kg)</span>
-        <NumberInput label="Peso de la barra (kg)" value={s.barKg} isValid={(n) => n <= 50} onCommit={(n) => void save({ barKg: n })} />
-      </div>
-      <div className="field">
-        <span>Discos disponibles (kg)</span>
-        <input
-          className={`input ${platesError ? 'invalid' : ''}`}
-          aria-label="Discos disponibles (kg)"
-          inputMode="decimal"
-          value={platesValue}
-          onChange={(e) => setPlatesText(e.target.value)}
-          onBlur={savePlates}
-        />
-      </div>
-      {saveError && (
-        <p role="alert" className="btn-danger">
-          {saveError}
+      <h2 className="section-title">Rutinas nuevas</h2>
+      <div className="card">
+        <div className="grid-2">
+          <div className="field">
+            <span>Descanso por defecto (s)</span>
+            <NumberInput
+              integer
+              label="Descanso por defecto (s)"
+              value={s.defaultRestSec}
+              isValid={(n) => n <= 900}
+              onCommit={(n) => void save({ defaultRestSec: n })}
+            />
+          </div>
+          <div className="field">
+            <span>Incremento por defecto (kg)</span>
+            <NumberInput
+              label="Incremento por defecto (kg)"
+              value={s.defaultIncrementKg}
+              isValid={(n) => n <= 50}
+              onCommit={(n) => void save({ defaultIncrementKg: n })}
+            />
+          </div>
+        </div>
+        <p className="field-hint m-0">
+          Descanso: segundos entre series. Incremento: cuánto peso subir cuando completas todas las repeticiones.
         </p>
-      )}
-      {platesError && (
-        <p role="alert" className="btn-danger">
-          {platesError}
-        </p>
-      )}
-      <label className="row" style={{ minHeight: 44 }}>
-        <input type="checkbox" checked={s.vibration} onChange={(e) => void save({ vibration: e.target.checked })} />
-        Vibrar al terminar el descanso
-      </label>
-      <p className="muted small">Los pesos se guardan siempre en kg; cambiar la unidad solo cambia cómo se muestran.</p>
+      </div>
+      <h2 className="section-title">Barra y discos</h2>
+      <div className="card">
+        <div className="field">
+          <span>Peso de la barra (kg)</span>
+          <NumberInput label="Peso de la barra (kg)" value={s.barKg} isValid={(n) => n <= 50} onCommit={(n) => void save({ barKg: n })} />
+        </div>
+        <div className="field mb-0">
+          <span>Discos disponibles (kg)</span>
+          <input
+            className={`input ${platesError ? 'invalid' : ''}`}
+            aria-label="Discos disponibles (kg)"
+            inputMode="decimal"
+            value={platesValue}
+            onChange={(e) => setPlatesText(e.target.value)}
+            onBlur={savePlates}
+          />
+          <span className="field-hint">Los discos que hay en tu gimnasio, separados por espacios. Se usan en la calculadora.</span>
+        </div>
+      </div>
+      {saveError && <ErrorAlert>{saveError}</ErrorAlert>}
+      {platesError && <ErrorAlert>{platesError}</ErrorAlert>}
+      <h2 className="section-title">Descanso</h2>
+      <div className="card card-toggle">
+        <label className="toggle-row">
+          <input type="checkbox" checked={s.vibration} onChange={(e) => void save({ vibration: e.target.checked })} />
+          Vibrar al terminar el descanso
+        </label>
+      </div>
       {storage && (
-        <p className="muted small">
+        <p className="muted small mt-4">
           Espacio usado: {storage.usedMb.toFixed(1)} MB · Protección contra borrado automático:{' '}
           {storage.persisted ? 'activada' : 'no disponible'}
         </p>
