@@ -15,7 +15,7 @@ class FakeOscillator {
 
 class FakeAudioContext {
   static instances: FakeAudioContext[] = [];
-  state: 'running' | 'suspended' = 'suspended';
+  state: 'running' | 'suspended' | 'interrupted' = 'suspended';
   currentTime = 0;
   destination = {};
   oscillators: FakeOscillator[] = [];
@@ -96,4 +96,18 @@ test('unlockRestAudio reanuda un contexto suspendido y reutilízalo después', (
 
   restFinishedAlert(false);
   expect(FakeAudioContext.instances).toHaveLength(1);
+});
+
+test('reanuda también un contexto interrumpido (iOS) y no falla si resume() es rechazado', async () => {
+  vi.stubGlobal('AudioContext', FakeAudioContext);
+  unlockRestAudio();
+  const [ctx] = FakeAudioContext.instances;
+  ctx.state = 'interrupted';
+  ctx.resume.mockImplementation(() => Promise.reject(new Error('no')));
+  expect(() => unlockRestAudio()).not.toThrow();
+  expect(ctx.resume).toHaveBeenCalledTimes(2);
+  await Promise.resolve();
+  ctx.state = 'running';
+  unlockRestAudio();
+  expect(ctx.resume).toHaveBeenCalledTimes(2);
 });

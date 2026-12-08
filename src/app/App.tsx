@@ -1,5 +1,6 @@
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
+import { RestTimerProvider } from '../features/workout/RestTimerProvider';
 import { BottomNav } from './BottomNav';
 import { StartPage } from '../features/workout/StartPage';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
@@ -19,7 +20,8 @@ export function AppRoutes() {
   return (
     <div className="app">
       <main className="app-main">
-        <ErrorBoundary resetKey={location.pathname}>
+        <RestTimerProvider>
+          <ErrorBoundary resetKey={location.pathname}>
           <Routes>
             <Route path="/" element={<StartPage />} />
             <Route path="/routines" element={<RoutinesPage />} />
@@ -35,7 +37,8 @@ export function AppRoutes() {
             <Route path="/workout/summary/:id" element={<SummaryPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </ErrorBoundary>
+          </ErrorBoundary>
+        </RestTimerProvider>
       </main>
       <BottomNav />
     </div>

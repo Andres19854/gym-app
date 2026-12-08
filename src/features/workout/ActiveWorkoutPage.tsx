@@ -3,9 +3,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseMenu, type MenuAction } from './ExerciseMenu';
-import { RestTimerBar } from './RestTimerBar';
-import { restFinishedAlert, unlockRestAudio } from './restAlert';
-import { useRestTimer } from './useRestTimer';
+import { unlockRestAudio } from './restAlert';
+import { useRestTimerContext } from './RestTimerProvider';
 import { ExercisePicker } from '../../components/ExercisePicker';
 import { useNow } from '../../components/useNow';
 import { useExerciseMap } from '../../db/exercises';
@@ -38,7 +37,7 @@ export function ActiveWorkoutPage() {
     }
     return result;
   }, [workoutId, exerciseKey]);
-  const timer = useRestTimer(() => restFinishedAlert(settings.vibration));
+  const timer = useRestTimerContext();
   const now = useNow(1000);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [picker, setPicker] = useState<PickerState>(null);
@@ -71,6 +70,7 @@ export function ActiveWorkoutPage() {
   }
 
   function handleToggle(set: WorkoutSet) {
+    unlockRestAudio(); // síncrono, dentro del gesto (iOS bloquea el audio si va tras un await)
     run(async () => {
       const completed = await toggleSetComplete(set.id);
       if (!completed) return;
@@ -155,7 +155,7 @@ export function ActiveWorkoutPage() {
   const menuIndex = menuFor ? w.exercises.findIndex((e) => e.exerciseId === menuFor) : -1;
 
   return (
-    <div onPointerDown={unlockRestAudio}>
+    <div onClick={unlockRestAudio}>
       <header className="page-header">
         <div>
           <h1>{w.name}</h1>
@@ -225,7 +225,6 @@ export function ActiveWorkoutPage() {
         />
       )}
       {picker && <ExercisePicker excludeIds={w.exercises.map((e) => e.exerciseId)} onPick={handlePick} onClose={() => setPicker(null)} />}
-      <RestTimerBar timer={timer} />
     </div>
   );
 }

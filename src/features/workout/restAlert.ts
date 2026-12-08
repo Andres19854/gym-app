@@ -11,7 +11,8 @@ function sharedContext(): AudioContext | null {
     if (!Ctx) return null;
     shared = new Ctx();
   }
-  if (shared.state === 'suspended') void shared.resume();
+  // iOS puede dejarlo en 'interrupted' además de 'suspended'.
+  if (shared.state !== 'running') shared.resume().catch(() => {});
   return shared;
 }
 
