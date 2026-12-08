@@ -1,0 +1,46 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { BackupPage } from './BackupPage';
+import { exportBackup } from '../../db/backup';
+import { db } from '../../db/db';
+import { getSettings } from '../../db/settings';
+import { resetAndSeed } from '../../test/db';
+import { createRoutineWith } from '../../test/factories';
+import { renderAt } from '../../test/render';
+
+beforeEach(resetAndSeed);
+
+const renderBackup = () => renderAt('/more/backup', { '/more/backup': <BackupPage /> });
+const jsonFile = (content: string) => new File([content], 'copia.json', { type: 'application/json' });
+
+test('exportar descarga un archivo y guarda la fecha', async () => {
+  URL.createObjectURL = vi.fn(() => 'blob:copia');
+  URL.revokeObjectURL = vi.fn();
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  const { user } = renderBackup();
+  expect(await screen.findByText('Última copia: nunca')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Exportar sin fotos' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Copia exportada');
+  expect(click).toHaveBeenCalled();
+  expect((await getSettings()).lastBackupAt).toEqual(expect.any(Number));
+});
+
+test('importar valida, resume y reemplaza los datos', async () => {
+  await createRoutineWith('Pecho', []);
+  const backup = await exportBackup(false);
+  await resetAndSeed();
+  const { user } = renderBackup();
+  fireEvent.change(await screen.findByLabelText('Archivo de copia'), { target: { files: [jsonFile(JSON.stringify(backup))] } });
+  expect(await screen.findByText(/contiene 0 entrenos, 1 rutinas/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Reemplazar mis datos' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Datos restaurados correctamente.');
+  expect(await db.routines.count()).toBe(1);
+});
+
+test('un archivo no válido muestra el error', async () => {
+  renderBackup();
+  const input = await screen.findByLabelText('Archivo de copia');
+  fireEvent.change(input, { target: { files: [jsonFile('{"app":"otra"}')] } });
+  expect(await screen.findByRole('alert')).toHaveTextContent('El archivo no es una copia de seguridad de esta app');
+  fireEvent.change(input, { target: { files: [jsonFile('esto no es json')] } });
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo leer el archivo');
+});

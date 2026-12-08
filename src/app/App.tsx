@@ -11,6 +11,7 @@ import { SummaryPage } from '../features/workout/SummaryPage';
 import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
+import { BackupPage } from '../features/more/BackupPage';
 
 export function AppRoutes() {
   return (
@@ -26,6 +27,7 @@ export function AppRoutes() {
           <Route path="/more/library" element={<LibraryPage />} />
           <Route path="/more/plates" element={<PlatesPage />} />
           <Route path="/more/settings" element={<SettingsPage />} />
+          <Route path="/more/backup" element={<BackupPage />} />
           <Route path="/workout" element={<ActiveWorkoutPage />} />
           <Route path="/workout/summary/:id" element={<SummaryPage />} />
         </Routes>
