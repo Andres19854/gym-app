@@ -128,6 +128,12 @@
   --chart-axis: var(--text-2);
   --chart-surface: var(--surface-1);
 
+  /* Rampa de calor (fase 2): un solo tono, de cerca de la superficie a intenso */
+  --heat-1: color-mix(in srgb, var(--chart-series) 18%, var(--surface-1));
+  --heat-2: color-mix(in srgb, var(--chart-series) 35%, var(--surface-1));
+  --heat-3: color-mix(in srgb, var(--chart-series) 60%, var(--surface-1));
+  --heat-4: var(--chart-series);
+
   color-scheme: dark;
 }
 
