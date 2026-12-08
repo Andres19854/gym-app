@@ -825,3 +825,57 @@ select.set-type.is-empty {
     font-size: 1.875rem;
   }
 }
+
+/* Fase 2: Progreso — detalle de un entreno */
+.detail-header {
+  justify-content: flex-start;
+  align-items: center;
+}
+.detail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0;
+}
+.past-set-head,
+.past-set-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 60px 52px 44px;
+  gap: 4px;
+  align-items: center;
+}
+.past-set-head > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.past-set-head {
+  margin-top: var(--sp-3);
+  padding: 6px 2px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: center;
+}
+.past-set-row {
+  padding: 4px 2px;
+  margin-bottom: 2px;
+}
+.past-set-row .input-num {
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  border-color: transparent;
+  background: var(--surface-2);
+  font-size: 17px;
+}
+.past-set-row select.set-type {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.past-set-row .btn-icon {
+  color: var(--text-3);
+}

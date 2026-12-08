@@ -28,3 +28,12 @@ test('una ruta desconocida redirige al inicio', async () => {
   );
   expect(await screen.findByRole('heading', { level: 1, name: 'Entrenar' })).toBeInTheDocument();
 });
+
+test('el detalle de un entreno tiene ruta', async () => {
+  render(
+    <MemoryRouter initialEntries={['/progress/workout/no-existe']}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole('heading', { name: 'Entreno no encontrado' })).toBeInTheDocument();
+});
