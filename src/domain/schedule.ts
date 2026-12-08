@@ -32,6 +32,20 @@ export function weekStreak(workoutStarts: number[], now: number): number {
   return count;
 }
 
+/** La racha más larga de semanas consecutivas (lunes a domingo) con al menos un entreno. */
+export function longestWeekStreak(workoutStarts: number[]): number {
+  const weeks = [...new Set(workoutStarts.map(startOfWeek))].sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  let prev: number | undefined;
+  for (const week of weeks) {
+    run = prev !== undefined && previousWeek(week) === prev ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = week;
+  }
+  return best;
+}
+
 export function trainedDaysThisWeek(workoutStarts: number[], now: number): number {
   const week = startOfWeek(now);
   return new Set(workoutStarts.filter((t) => startOfWeek(t) === week).map((t) => new Date(t).toDateString())).size;

@@ -25,3 +25,28 @@ export function isoDate(ts: number): string {
 export function normalizeText(s: string): string {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
+
+export function formatTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+}
+
+/** «8 dic» */
+export function formatShortDate(ts: number): string {
+  return new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}
+
+/** «8/12» */
+export function formatDayMonth(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate()}/${d.getMonth() + 1}`;
+}
+
+/** «diciembre de 2026» */
+export function formatMonth(ts: number): string {
+  return new Date(ts).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+}
+
+/** «martes, 8 de diciembre» */
+export function formatLongDay(ts: number): string {
+  return new Date(ts).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+}
