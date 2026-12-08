@@ -5,6 +5,7 @@ import { RoutinesPage } from '../features/routines/RoutinesPage';
 import { ProgressPage } from '../features/progress/ProgressPage';
 import { BodyPage } from '../features/body/BodyPage';
 import { MorePage } from '../features/more/MorePage';
+import { LibraryPage } from '../features/more/LibraryPage';
 
 export function AppRoutes() {
   return (
@@ -16,6 +17,7 @@ export function AppRoutes() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/body" element={<BodyPage />} />
           <Route path="/more" element={<MorePage />} />
+          <Route path="/more/library" element={<LibraryPage />} />
         </Routes>
       </main>
       <BottomNav />
