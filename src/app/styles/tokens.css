@@ -122,6 +122,12 @@
   --tap: 44px;
   --tap-sm: 36px;
 
+  /* Gráficas (fase 2) */
+  --chart-series: var(--accent-deep);
+  --chart-grid: var(--border);
+  --chart-axis: var(--text-2);
+  --chart-surface: var(--surface-1);
+
   color-scheme: dark;
 }
 

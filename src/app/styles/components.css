@@ -846,3 +846,30 @@ input[type='checkbox'].checkbox:checked::after {
 .action.is-danger .icon {
   color: var(--danger);
 }
+
+/* Gráficas */
+.chart {
+  margin: 0;
+  width: 100%;
+}
+.chart-summary {
+  margin-bottom: var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--glass-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-2);
+}
+.chart-tooltip strong {
+  color: var(--text);
+}
+.chart-tooltip span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
