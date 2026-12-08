@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseMenu, type MenuAction } from './ExerciseMenu';
@@ -42,6 +42,33 @@ export function ActiveWorkoutPage() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [picker, setPicker] = useState<PickerState>(null);
   const [error, setError] = useState<string | null>(null);
+  const hasWorkout = !!workout;
+
+  // Mantiene la pantalla encendida durante el entreno (si el navegador lo permite).
+  useEffect(() => {
+    if (!hasWorkout || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const acquire = () => {
+      navigator.wakeLock
+        .request('screen')
+        .then((l) => {
+          if (cancelled) void l.release().catch(() => {});
+          else lock = l;
+        })
+        .catch(() => {});
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') acquire();
+    };
+    acquire();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      void lock?.release().catch(() => {});
+    };
+  }, [hasWorkout]);
 
   if (workout === undefined) return null;
   if (workout === null) {

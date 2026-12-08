@@ -114,3 +114,16 @@ test('menú del ejercicio: superserie y quitar', async () => {
   await user.click(screen.getByRole('button', { name: '🗑️ Quitar ejercicio' }));
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Prensa de piernas' })).not.toBeInTheDocument());
 });
+
+test('pide mantener la pantalla encendida durante el entreno y la libera al salir', async () => {
+  const release = vi.fn(() => Promise.resolve());
+  const request = vi.fn(() => Promise.resolve({ release }));
+  Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+  await startWorkout();
+  const { unmount } = renderWorkout();
+  await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+  await screen.findByRole('button', { name: 'Terminar' });
+  unmount();
+  await waitFor(() => expect(release).toHaveBeenCalled());
+  delete (navigator as { wakeLock?: unknown }).wakeLock;
+});

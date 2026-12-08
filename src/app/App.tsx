@@ -22,21 +22,21 @@ export function AppRoutes() {
       <main className="app-main">
         <RestTimerProvider>
           <ErrorBoundary resetKey={location.pathname}>
-          <Routes>
-            <Route path="/" element={<StartPage />} />
-            <Route path="/routines" element={<RoutinesPage />} />
-            <Route path="/routines/:id" element={<RoutineEditorPage />} />
-            <Route path="/progress" element={<ProgressPage />} />
-            <Route path="/body" element={<BodyPage />} />
-            <Route path="/more" element={<MorePage />} />
-            <Route path="/more/library" element={<LibraryPage />} />
-            <Route path="/more/plates" element={<PlatesPage />} />
-            <Route path="/more/settings" element={<SettingsPage />} />
-            <Route path="/more/backup" element={<BackupPage />} />
-            <Route path="/workout" element={<ActiveWorkoutPage />} />
-            <Route path="/workout/summary/:id" element={<SummaryPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            <Routes>
+              <Route path="/" element={<StartPage />} />
+              <Route path="/routines" element={<RoutinesPage />} />
+              <Route path="/routines/:id" element={<RoutineEditorPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/body" element={<BodyPage />} />
+              <Route path="/more" element={<MorePage />} />
+              <Route path="/more/library" element={<LibraryPage />} />
+              <Route path="/more/plates" element={<PlatesPage />} />
+              <Route path="/more/settings" element={<SettingsPage />} />
+              <Route path="/more/backup" element={<BackupPage />} />
+              <Route path="/workout" element={<ActiveWorkoutPage />} />
+              <Route path="/workout/summary/:id" element={<SummaryPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
           </ErrorBoundary>
         </RestTimerProvider>
       </main>

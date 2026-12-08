@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { db } from '../../db/db';
 import { useRoutines } from '../../db/routines';
 import { useSettings } from '../../db/settings';
-import { getActiveWorkout, getLastFinishedRoutineId, startWorkout } from '../../db/workouts';
+import { useRestTimerContext } from './RestTimerProvider';
+import { discardWorkout, getActiveWorkout, getLastFinishedRoutineId, startWorkout } from '../../db/workouts';
 import { needsBackupReminder, nextRoutineId, startOfWeek, trainedDaysThisWeek, weekStreak } from '../../domain/schedule';
 import { totalVolume } from '../../domain/stats';
 import { formatWeight } from '../../domain/units';
@@ -13,6 +14,7 @@ export function StartPage() {
   const navigate = useNavigate();
   const settings = useSettings();
   const routines = useRoutines();
+  const timer = useRestTimerContext();
   const [error, setError] = useState<string | null>(null);
   const data = useLiveQuery(async () => {
     const active = (await getActiveWorkout()) ?? null;
@@ -43,6 +45,15 @@ export function StartPage() {
     }
   }
 
+  function handleDiscard() {
+    if (!active || !window.confirm('¿Descartar este entreno? Se perderán todas sus series.')) return;
+    setError(null);
+    discardWorkout(active.id).then(
+      () => timer.skip(),
+      (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+    );
+  }
+
   return (
     <>
       <header className="page-header">
@@ -53,9 +64,14 @@ export function StartPage() {
           <span>
             Entreno en curso: <strong>{active.name}</strong>
           </span>
-          <Link className="btn btn-primary btn-sm" to="/workout">
-            Continuar
-          </Link>
+          <span className="row">
+            <Link className="btn btn-primary btn-sm" to="/workout">
+              Continuar
+            </Link>
+            <button className="btn btn-sm btn-danger" onClick={handleDiscard}>
+              Descartar
+            </button>
+          </span>
         </div>
       )}
       {needsBackupReminder(settings.lastBackupAt, now, data.finishedCount) && (

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { StartPage } from './StartPage';
 import { getActiveWorkout, startWorkout } from '../../db/workouts';
 import { resetAndSeed } from '../../test/db';
@@ -47,4 +47,16 @@ test('resumen semanal y recordatorio de copia de seguridad', async () => {
   expect(screen.getByLabelText('Volumen esta semana')).toHaveTextContent('1500 kg');
   expect(screen.getByLabelText('Racha en semanas')).toHaveTextContent('1');
   expect(screen.getByText('Haz una copia de seguridad de tus datos.')).toBeInTheDocument();
+});
+
+test('con un entreno en curso se puede descartar tras confirmar', async () => {
+  await startWorkout();
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  const { user } = renderStart();
+  await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(await getActiveWorkout()).toBeDefined();
+  await user.click(screen.getByRole('button', { name: 'Descartar' }));
+  await waitFor(async () => expect(await getActiveWorkout()).toBeUndefined());
+  expect(await screen.findByRole('button', { name: 'Entreno libre' })).toBeInTheDocument();
 });
