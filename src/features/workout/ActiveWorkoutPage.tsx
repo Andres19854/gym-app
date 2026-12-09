@@ -222,8 +222,8 @@ export function ActiveWorkoutPage() {
         </EmptyState>
       )}
       {w.exercises.length > 0 && (
-        <Tip id="workout" title="Un toque por serie">
-          Si hiciste lo que pone la fila, basta con tocar la casilla. El descanso arranca solo y puedes cerrar la app sin perder nada.
+        <Tip id="workout" title="Cómo apuntar una serie">
+          Escribe el peso y las repeticiones que has hecho y toca la casilla. El descanso arranca solo y cerrar la app no pierde nada. Desde la próxima vez la fila viene rellena con lo de hoy: si repites, basta con tocarla.
         </Tip>
       )}
       {w.exercises.length > 0 && (

@@ -191,6 +191,13 @@ export async function toggleSetComplete(id: string): Promise<boolean> {
     if (!s) throw new Error('Serie no encontrada');
     const completed = !s.completed;
     await db.sets.update(id, { completed, completedAt: completed ? Date.now() : undefined });
+    if (completed && s.weightKg > 0) {
+      // Para no reescribir el peso en cada serie: lo copia a las siguientes pendientes que siguen sin peso.
+      const later = await db.sets.where('workoutId').equals(s.workoutId)
+        .filter((o) => o.exerciseId === s.exerciseId && o.index > s.index && !o.completed && !(o.weightKg > 0))
+        .primaryKeys();
+      await db.sets.bulkUpdate(later.map((key) => ({ key, changes: { weightKg: s.weightKg } })));
+    }
     return completed;
   });
 }

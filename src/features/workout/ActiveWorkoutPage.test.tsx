@@ -132,8 +132,8 @@ test('la primera vez da un consejo corto en la página (no un modal) que se cier
   const routineId = await createRoutineWith('Pecho', [{ exerciseId: 'press-banca', sets: 1 }]);
   await startWorkout(routineId);
   const { user } = renderWorkout();
-  const tip = await screen.findByRole('complementary', { name: 'Consejo: Un toque por serie' });
-  expect(tip).toHaveTextContent('El descanso arranca solo');
+  const tip = await screen.findByRole('complementary', { name: 'Consejo: Cómo apuntar una serie' });
+  expect(tip).toHaveTextContent('Escribe el peso y las repeticiones');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   await user.click(within(tip).getByRole('button', { name: 'Entendido' }));
   await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());

@@ -24,7 +24,7 @@ test('bienvenida → plantilla → primer entreno, y la ayuda con enlace directo
   await expect(press.getByTestId('set-row')).toHaveCount(3);
 
   // Consejo de primera vez dentro de la página: se puede apuntar la serie sin cerrarlo
-  const tip = page.getByRole('complementary', { name: 'Consejo: Un toque por serie' });
+  const tip = page.getByRole('complementary', { name: 'Consejo: Cómo apuntar una serie' });
   await expect(tip).toBeVisible();
   await press.getByLabel('Peso serie 1').fill('100');
   await press.getByLabel('Peso serie 1').press('Tab');
