@@ -132,4 +132,11 @@ export interface Settings {
   availablePlatesKg: number[];
   vibration: boolean;
   lastBackupAt?: number;
+  /** Se pone a `true` al saltar o terminar la bienvenida. */
+  onboardingDone?: boolean;
+  /** Consejos de primera vez que ya se han cerrado. */
+  tipsDismissed?: TipId[];
 }
+
+/** Consejos de primera vez: entreno en curso y resumen del entreno. */
+export type TipId = 'workout' | 'summary';

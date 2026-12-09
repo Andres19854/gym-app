@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { SummaryPage } from './SummaryPage';
 import { db } from '../../db/db';
 import { resetAndSeed } from '../../test/db';
@@ -63,4 +63,14 @@ test('cada récord enlaza al progreso del ejercicio', async () => {
   const { user } = renderSummary(id);
   await user.click(await screen.findByRole('link', { name: 'Press de banca: nuevo 1RM estimado: 88,67 kg' }));
   expect(screen.getByTestId('location')).toHaveTextContent('/progress/exercise/press-banca');
+});
+
+test('el resumen explica qué son los récords hasta que se cierra el consejo', async () => {
+  const id = await createFinishedWorkout({ startedAt: Date.now() - DAY, sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
+  const { user } = renderSummary(id);
+  const tip = await screen.findByRole('complementary', { name: 'Consejo: Qué son los récords' });
+  expect(tip).toHaveTextContent('punto de partida');
+  await user.click(screen.getByRole('button', { name: 'Entendido' }));
+  await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+  expect((await db.settings.get('settings'))?.tipsDismissed).toEqual(['summary']);
 });

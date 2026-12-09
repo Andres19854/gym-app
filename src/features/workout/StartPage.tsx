@@ -126,16 +126,16 @@ export function StartPage() {
           <span className="eyebrow">Empieza aquí</span>
           <h2 className="hero-title">Tu primer entreno</h2>
           <p>
-            Crea tu primera rutina en la pestaña <Link to="/routines">Rutinas</Link>.
+            Crea tu primera rutina en la pestaña <Link to="/routines">Rutinas</Link> o parte de una plantilla ya hecha.
           </p>
           <p className="small">
             Una rutina es la lista de ejercicios de un día (por ejemplo «Pierna»). Si prefieres improvisar, empieza un entreno libre y
             añade los ejercicios sobre la marcha.
           </p>
           <div className="hero-actions">
-            <Link className="btn btn-primary btn-lg" to="/routines">
-              <Icon name="plus" size={18} />
-              Ir a Rutinas
+            <Link className="btn btn-primary btn-lg" to="/routines/templates">
+              <Icon name="sparkle" size={18} />
+              Elegir una plantilla
             </Link>
             <button className="btn btn-block" onClick={() => void begin()}>
               <Icon name="dumbbell" size={18} />

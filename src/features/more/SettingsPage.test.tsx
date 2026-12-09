@@ -43,7 +43,17 @@ test('guarda los discos ordenados y sin repetir, y rechaza valores no válidos',
 test('muestra un error si no se puede guardar un ajuste', async () => {
   const { user } = renderSettings();
   const select = await screen.findByLabelText('Unidad de peso');
-  vi.spyOn(db.settings, 'put').mockRejectedValue(new Error('Sin espacio'));
+  vi.spyOn(db, 'transaction').mockRejectedValue(new Error('Sin espacio')); // updateSettings escribe en una transacción
   await user.selectOptions(select, 'lb');
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin espacio');
+});
+
+test('«Primeros pasos»: volver a ver la bienvenida y restablecer los consejos', async () => {
+  await db.settings.update('settings', { onboardingDone: true, tipsDismissed: ['workout', 'summary'] });
+  const { user } = renderSettings();
+  expect(await screen.findByRole('link', { name: 'Ver la bienvenida de nuevo' })).toHaveAttribute('href', '/welcome');
+  await user.click(screen.getByRole('button', { name: 'Volver a mostrar los consejos' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('los consejos volverán a salir');
+  expect((await getSettings()).tipsDismissed).toEqual([]);
+  expect((await getSettings()).onboardingDone).toBe(true); // la bienvenida no vuelve a salir sola
 });

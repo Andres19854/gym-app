@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorAlert } from '../../components/Feedback';
+import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/NumberInput';
+import { resetTips } from '../../db/onboarding';
 import { updateSettings, useSettings } from '../../db/settings';
 import type { Settings } from '../../db/types';
 import { parseDecimal } from '../../domain/validation';
@@ -11,6 +14,7 @@ export function SettingsPage() {
   const [platesError, setPlatesError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [storage, setStorage] = useState<{ usedMb: number; persisted: boolean } | null>(null);
+  const [tipsReset, setTipsReset] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -123,6 +127,34 @@ export function SettingsPage() {
           <input type="checkbox" checked={s.vibration} onChange={(e) => void save({ vibration: e.target.checked })} />
           Vibrar al terminar el descanso
         </label>
+      </div>
+      <h2 className="section-title">Primeros pasos</h2>
+      <div className="card">
+        <Link className="btn btn-block m-0" to="/welcome">
+          <Icon name="sparkle" size={18} />
+          Ver la bienvenida de nuevo
+        </Link>
+        <button
+          className="btn btn-block"
+          onClick={() => {
+            setSaveError(null);
+            setTipsReset(false);
+            resetTips().then(
+              () => setTipsReset(true),
+              (e: unknown) => setSaveError(e instanceof Error ? e.message : String(e)),
+            );
+          }}
+        >
+          <Icon name="refresh" size={18} />
+          Volver a mostrar los consejos
+        </button>
+        {tipsReset ? (
+          <p role="status" className="field-hint mt-2 mb-0">
+            Listo: los consejos volverán a salir en su momento.
+          </p>
+        ) : (
+          <p className="field-hint mt-2 mb-0">Los consejos son las notas que salen la primera vez en el entreno y en su resumen.</p>
+        )}
       </div>
       {storage && (
         <p className="muted small mt-4">

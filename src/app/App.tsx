@@ -17,20 +17,39 @@ import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
+import { FirstRunGate } from '../features/onboarding/FirstRunGate';
+import { useShouldShowWelcome } from '../db/onboarding';
 
+// Pantallas poco frecuentes: chunks aparte para que el principal no pase de 500 kB.
+const HelpPage = lazy(() => import('../features/help/HelpPage').then((m) => ({ default: m.HelpPage })));
+const WelcomePage = lazy(() => import('../features/onboarding/WelcomePage').then((m) => ({ default: m.WelcomePage })));
+const TemplatesPage = lazy(() => import('../features/routines/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 // Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
 const ExerciseProgressPage = lazy(() => import('../features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })));
 
 export function AppRoutes() {
   const location = useLocation();
+  // En `/` no se pinta la barra mientras la puerta decide (undefined) ni cuando ya va a redirigir a la bienvenida (true,
+  // incluida la carga de su chunk): evita un parpadeo en el primer arranque.
+  const hideNav = useShouldShowWelcome() !== false && location.pathname === '/';
   return (
     <div className="app">
       <main className="app-main">
         <RestTimerProvider>
           <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={null}>
             <Routes>
-              <Route path="/" element={<StartPage />} />
+              <Route
+                path="/"
+                element={
+                  <FirstRunGate>
+                    <StartPage />
+                  </FirstRunGate>
+                }
+              />
+              <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/routines" element={<RoutinesPage />} />
+              <Route path="/routines/templates" element={<TemplatesPage />} />
               <Route path="/routines/:id" element={<RoutineEditorPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/progress/workout/:id" element={<WorkoutDetailPage />} />
@@ -49,14 +68,17 @@ export function AppRoutes() {
               <Route path="/more/plates" element={<PlatesPage />} />
               <Route path="/more/settings" element={<SettingsPage />} />
               <Route path="/more/backup" element={<BackupPage />} />
+              <Route path="/more/help" element={<HelpPage />} />
               <Route path="/workout" element={<ActiveWorkoutPage />} />
               <Route path="/workout/summary/:id" element={<SummaryPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </ErrorBoundary>
         </RestTimerProvider>
       </main>
-      <BottomNav />
+      {/* La bienvenida ocupa la pantalla entera: sin pestañas, para que «Saltar» sea la única salida */}
+      {location.pathname !== '/welcome' && !hideNav && <BottomNav />}
     </div>
   );
 }

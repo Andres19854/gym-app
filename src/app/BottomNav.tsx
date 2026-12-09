@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 
-const TABS: { to: string; label: string; icon: IconName; end: boolean }[] = [
+export const TABS: { to: string; label: string; icon: IconName; end: boolean }[] = [
   { to: '/', label: 'Entrenar', icon: 'dumbbell', end: true },
   { to: '/routines', label: 'Rutinas', icon: 'list', end: false },
   { to: '/progress', label: 'Progreso', icon: 'chart', end: false },

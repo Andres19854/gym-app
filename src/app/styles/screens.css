@@ -176,6 +176,14 @@
   padding: 10px var(--sp-3);
   border-top: 1px solid var(--border);
 }
+/* Botones de la lista de Rutinas a 44 px (--tap), sin tocar btn-sm en el resto de la app */
+.routine-card-actions .btn-sm {
+  min-height: var(--tap);
+}
+.routine-card-actions .btn-icon.btn-sm {
+  width: var(--tap);
+  min-width: var(--tap);
+}
 .routine-card-actions .spacer {
   flex: 1;
 }
@@ -1180,4 +1188,150 @@ select.set-type.is-empty {
 }
 .compare figcaption strong {
   color: var(--text);
+}
+
+/* Fase 4: Rutinas — plantillas de inicio */
+.template-card {
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+}
+/* La recomendada para empezar: borde de acento, etiqueta y el único botón principal */
+.template-card.is-recommended {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-1);
+}
+.template-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-1) 10px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.template-card h2 {
+  font-size: var(--fs-lg);
+  margin: 0 0 var(--sp-1);
+}
+.template-desc {
+  font-size: var(--fs-base);
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 0 0 var(--sp-1);
+}
+.template-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  margin: 0;
+}
+.template-details {
+  margin: var(--sp-2) 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.template-details > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--tap);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.template-details > summary::-webkit-details-marker {
+  display: none;
+}
+.template-details > summary .help-chevron {
+  transition: transform var(--dur) var(--ease);
+}
+.template-details[open] > summary .help-chevron {
+  transform: rotate(180deg);
+}
+.template-routine h3 {
+  font-size: var(--fs-base);
+  margin: var(--sp-2) 0 var(--sp-1);
+  color: var(--text);
+}
+.template-routine ul {
+  margin: 0;
+  padding: 0 0 0 var(--sp-5);
+  line-height: 1.6;
+}
+
+/* Fase 4: Ayuda (glosario y guías) */
+.help-entry {
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--sp-4));
+}
+.help-entry h3 {
+  font-size: var(--fs-md);
+  margin: 0 0 var(--sp-2);
+}
+.help-entry p,
+.help-entry li {
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.help-entry p:last-child {
+  margin-bottom: 0;
+}
+.help-entry ol {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-5);
+}
+.help-entry ol:last-child {
+  margin-bottom: 0;
+}
+/* La entrada a la que lleva un enlace directo (/more/help#rpe) */
+.help-entry.is-target {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-1);
+}
+
+/* Fase 4: Bienvenida (pantalla completa, sin pestañas) */
+.welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0 calc(-1 * var(--sp-3)) var(--sp-3) 0;
+}
+.welcome-top .eyebrow {
+  margin: 0;
+}
+.welcome-title {
+  margin-bottom: var(--sp-3);
+}
+/* El título recibe el foco al cambiar de paso (tabindex="-1"): no necesita anillo */
+.welcome-title:focus {
+  outline: none;
+}
+.welcome-loop {
+  list-style: none;
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+}
+.welcome-loop li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  line-height: 1.4;
+}
+.welcome-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+}
+.welcome-actions .btn {
+  flex: 1;
 }

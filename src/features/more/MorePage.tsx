@@ -6,6 +6,7 @@ const LINKS: { to: string; label: string; hint: string; icon: IconName; tone: st
   { to: '/more/plates', label: 'Calculadora de discos', hint: 'Qué discos poner en cada lado de la barra', icon: 'plates', tone: 'is-info' },
   { to: '/more/settings', label: 'Ajustes', hint: 'Unidad, descansos, barra y discos', icon: 'sliders', tone: 'is-violet' },
   { to: '/more/backup', label: 'Copia de seguridad', hint: 'Exporta o restaura tus datos', icon: 'save', tone: 'is-success' },
+  { to: '/more/help', label: 'Ayuda', hint: 'Qué es RPE o 1RM, copias, instalar la app', icon: 'info', tone: 'is-gold' },
 ];
 
 export function MorePage() {

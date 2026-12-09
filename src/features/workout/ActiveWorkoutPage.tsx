@@ -8,6 +8,7 @@ import { useRestTimerContext } from './RestTimerProvider';
 import { ExercisePicker } from '../../components/ExercisePicker';
 import { EmptyState, ErrorAlert } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
+import { Tip } from '../../components/Tip';
 import { useNow } from '../../components/useNow';
 import { useExerciseMap } from '../../db/exercises';
 import { useSettings } from '../../db/settings';
@@ -219,6 +220,11 @@ export function ActiveWorkoutPage() {
           <p>Añade tu primer ejercicio para empezar.</p>
           <p className="small">Elige uno de la biblioteca; podrás añadir más cuando quieras.</p>
         </EmptyState>
+      )}
+      {w.exercises.length > 0 && (
+        <Tip id="workout" title="Cómo apuntar una serie">
+          Escribe el peso y las repeticiones que has hecho y toca la casilla. El descanso arranca solo y cerrar la app no pierde nada. Desde la próxima vez la fila viene rellena con lo de hoy: si repites, basta con tocarla.
+        </Tip>
       )}
       {w.exercises.length > 0 && (
         <details className="help">

@@ -75,6 +75,54 @@ test('toggleSetComplete marca y desmarca la serie', async () => {
   expect((await db.sets.get(set.id))?.completedAt).toBeUndefined();
 });
 
+test('al completar una serie con peso se copia a las pendientes del mismo ejercicio que siguen en 0 kg', async () => {
+  const id = await freeWorkoutWith('sentadilla', 'press-banca');
+  const squat = (await getWorkoutSets(id)).filter((s) => s.exerciseId === 'sentadilla');
+  const bench = (await getWorkoutSets(id)).filter((s) => s.exerciseId === 'press-banca');
+  await updateSet(squat[0].id, { weightKg: 60, reps: 5 });
+  await updateSet(squat[2].id, { weightKg: 40 });
+  await toggleSetComplete(squat[0].id);
+  const after = (await getWorkoutSets(id)).filter((s) => s.exerciseId === 'sentadilla');
+  expect(after.map((s) => s.weightKg)).toEqual([60, 60, 40]); // la 3 ya tenía peso: no se pisa
+  expect(after.map((s) => s.reps)).toEqual([5, squat[1].reps, squat[2].reps]); // las repeticiones no se tocan
+  expect((await getWorkoutSets(id)).filter((s) => s.exerciseId === 'press-banca').map((s) => s.weightKg)).toEqual(bench.map((s) => s.weightKg));
+});
+
+test('copiar el peso no toca series ya completadas ni anteriores, ni se copia con 0 kg o al desmarcar', async () => {
+  const id = await freeWorkoutWith('sentadilla');
+  const [a, b, c] = await getWorkoutSets(id);
+  await toggleSetComplete(c.id); // completada con 0 kg: no copia nada
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([0, 0, 0]);
+  await toggleSetComplete(c.id); // desmarcar
+  await updateSet(b.id, { weightKg: 50 });
+  await toggleSetComplete(c.id); // c completada con 0 kg
+  await updateSet(a.id, { weightKg: 70 });
+  await toggleSetComplete(b.id); // b (50) se completa: copia a pendientes con 0 kg posteriores; c está completada
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([70, 50, 0]);
+  await toggleSetComplete(b.id); // desmarcar no copia
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([70, 50, 0]);
+});
+
+test('un calentamiento completado no copia su peso a las series de trabajo; la serie de trabajo sí', async () => {
+  const id = await freeWorkoutWith('sentadilla');
+  const [w, a] = await getWorkoutSets(id);
+  await updateSet(w.id, { type: 'warmup', weightKg: 20 });
+  await toggleSetComplete(w.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([20, 0, 0]);
+  await updateSet(a.id, { weightKg: 60 });
+  await toggleSetComplete(a.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([20, 60, 60]);
+});
+
+test('una serie de trabajo no rellena un calentamiento pendiente en 0 kg', async () => {
+  const id = await freeWorkoutWith('sentadilla');
+  const [a, w] = await getWorkoutSets(id);
+  await updateSet(w.id, { type: 'warmup' });
+  await updateSet(a.id, { weightKg: 60 });
+  await toggleSetComplete(a.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([60, 0, 60]);
+});
+
 test('addExerciseToWorkout usa los ajustes y no permite repetir', async () => {
   const id = await freeWorkoutWith('sentadilla');
   expect((await db.workouts.get(id))?.exercises).toEqual([
