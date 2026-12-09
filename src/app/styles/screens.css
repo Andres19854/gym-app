@@ -37,7 +37,6 @@
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin: 0 0 var(--sp-2);
-  overflow-wrap: anywhere;
 }
 .hero-meta {
   color: var(--text-2);
@@ -51,7 +50,6 @@
   text-align: center;
   line-height: 1.25;
   padding-block: 12px;
-  overflow-wrap: anywhere;
 }
 .hero-empty .hero-title {
   font-size: var(--fs-xl);
@@ -155,7 +153,6 @@
 .routine-card-link h2 {
   font-size: var(--fs-lg);
   margin: 0 0 2px;
-  overflow-wrap: anywhere;
 }
 .routine-card-body {
   flex: 1;
@@ -981,6 +978,7 @@ select.set-type.is-empty {
   border-collapse: separate;
   border-spacing: 2px;
   font-size: var(--fs-xs);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .heatmap caption {
@@ -989,16 +987,18 @@ select.set-type.is-empty {
   color: var(--text-2);
 }
 .heatmap thead th {
+  padding: 0;
   font-weight: 700;
   color: var(--text-3);
 }
 .heatmap tbody th {
+  padding: 0;
   text-align: left;
   font-weight: 600;
   color: var(--text);
 }
 .heat {
-  min-width: 34px;
+  min-width: 26px;
   height: 32px;
   padding: 0;
   text-align: center;

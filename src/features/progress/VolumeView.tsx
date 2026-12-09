@@ -41,7 +41,7 @@ export function VolumeView() {
                   <th scope="col">Músculo</th>
                   {weekStarts.map((w, i) => (
                     <th key={w} scope="col" aria-label={i === last ? 'Esta semana' : `Semana del ${formatShortDate(w)}`}>
-                      {i === last ? 'Esta' : formatDayMonth(w)}
+                      {i === last ? 'Esta' : formatDayMonth(w).replace('/', '/\u200b')}
                     </th>
                   ))}
                 </tr>
