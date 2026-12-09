@@ -932,6 +932,7 @@ input[type='checkbox'].checkbox:checked::after {
 /* ---------- Botón que abre un selector de archivo ---------- */
 /* Es un <label> con el input de archivo oculto dentro: el foco del teclado se ve en el botón */
 .file-button {
+  position: relative; /* contiene el input oculto (position: absolute) */
   cursor: pointer;
 }
 .file-button:has(input:focus-visible) {

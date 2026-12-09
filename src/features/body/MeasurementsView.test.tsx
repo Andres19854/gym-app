@@ -85,3 +85,12 @@ test('elige qué medida dibujar entre las que tienen datos', async () => {
   await user.selectOptions(select, 'Brazo');
   expect(await screen.findByRole('figure', { name: 'Brazo' }, { timeout: 5000 })).toHaveTextContent('Último: 35,5 cm · +0,5 cm desde el 8 nov');
 });
+
+test('guardar el formulario vacío en un día sin medidas no dice que se guardó', async () => {
+  const { user } = renderMeasurements();
+  await screen.findByRole('heading', { name: 'Aún no hay medidas' });
+  await user.click(screen.getByRole('button', { name: 'Guardar medidas' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Escribe al menos una medida.');
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(await getBodyLogs()).toEqual([]);
+});

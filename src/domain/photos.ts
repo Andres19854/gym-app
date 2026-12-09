@@ -47,7 +47,8 @@ export function photosByDay<T extends PhotoRef>(photos: T[]): PhotoDay<T>[] {
 
 /**
  * Pareja por defecto del comparador. «Después» es `afterId` si existe o la foto más reciente; «antes», la foto más
- * antigua con la misma postura y fecha anterior o, si no la hay, la más antigua de las demás. `null` con menos de dos fotos.
+ * antigua con la misma postura y fecha anterior o, si no la hay, la más antigua de las demás (y si esa fuera posterior, se
+ * intercambian: «antes» es siempre la más antigua de las dos). `null` con menos de dos fotos.
  */
 export function defaultComparison(photos: PhotoRef[], afterId?: string): { beforeId: string; afterId: string } | null {
   if (photos.length < 2) return null;
@@ -55,7 +56,8 @@ export function defaultComparison(photos: PhotoRef[], afterId?: string): { befor
   const after = sorted.find((p) => p.id === afterId) ?? sorted[0];
   const others = sorted.filter((p) => p.id !== after.id).reverse(); // de la más antigua a la más reciente
   const before = others.find((p) => p.pose === after.pose && p.date < after.date) ?? others[0];
-  return { beforeId: before.id, afterId: after.id };
+  // «Antes» nunca es posterior a «después»: si se parte de la foto más antigua, se intercambian.
+  return before.date > after.date ? { beforeId: after.id, afterId: before.id } : { beforeId: before.id, afterId: after.id };
 }
 
 /** Texto con los días que separan dos fotos. */

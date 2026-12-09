@@ -16,13 +16,15 @@ interface BlobImageProps {
  * en la base de datos devuelve Blobs nuevos con el mismo contenido, y no hace falta rehacer las miniaturas.
  */
 export function BlobImage({ id, blob, alt, className, loading }: BlobImageProps) {
-  const [url, setUrl] = useState<string | null>(null);
+  // La URL va con su id: tras cambiar de foto no se pinta la anterior (ya revocada) mientras se crea la nueva.
+  const [current, setCurrent] = useState<{ id: string; url: string } | null>(null);
   useEffect(() => {
     const objectUrl = URL.createObjectURL(blob);
-    setUrl(objectUrl);
+    setCurrent({ id, url: objectUrl });
     return () => URL.revokeObjectURL(objectUrl);
     // Solo `id`, a propósito: con el mismo id, un Blob nuevo trae la misma imagen.
   }, [id]);
+  const url = current?.id === id ? current.url : null;
   if (!url) return <span className={className} aria-hidden="true" />;
   return <img className={className} src={url} alt={alt} loading={loading} decoding="async" />;
 }

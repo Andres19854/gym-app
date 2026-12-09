@@ -4,7 +4,19 @@ import { isoDate } from '../domain/format';
 function subscribe(onChange: () => void): () => void {
   document.addEventListener('visibilitychange', onChange);
   window.addEventListener('focus', onChange);
+  // Con la app en primer plano no hay evento al pasar la medianoche: un temporizador hasta la siguiente medianoche local.
+  let timer: ReturnType<typeof setTimeout>;
+  const arm = () => {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    timer = setTimeout(() => {
+      onChange();
+      arm();
+    }, Math.max(midnight - now.getTime(), 1));
+  };
+  arm();
   return () => {
+    clearTimeout(timer);
     document.removeEventListener('visibilitychange', onChange);
     window.removeEventListener('focus', onChange);
   };

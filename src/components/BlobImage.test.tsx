@@ -35,3 +35,18 @@ test('en las cuadrículas la imagen se carga y decodifica sin bloquear', async (
   expect(img).toHaveAttribute('loading', 'lazy');
   expect(img).toHaveAttribute('decoding', 'async');
 });
+
+test('al cambiar de foto nunca pinta la URL anterior: cuando se revoca, ya no hay <img> con ella', async () => {
+  let n = 0;
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:prueba-${++n}`);
+  const srcWhenRevoked: (string | null | undefined)[] = [];
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {
+    srcWhenRevoked.push(document.querySelector('img')?.getAttribute('src'));
+  });
+  const { rerender } = render(<BlobImage id="f1" blob={new Blob(['a'])} alt="Foto" />);
+  await screen.findByRole('img', { name: 'Foto' });
+  rerender(<BlobImage id="f2" blob={new Blob(['b'])} alt="Foto nueva" />);
+  await screen.findByRole('img', { name: 'Foto nueva' });
+  expect(srcWhenRevoked).toEqual([undefined]);
+  expect(screen.getByRole('img', { name: 'Foto nueva' })).toHaveAttribute('src', 'blob:prueba-2');
+});

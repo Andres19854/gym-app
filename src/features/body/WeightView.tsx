@@ -9,7 +9,7 @@ import { useToday } from '../../components/useToday';
 import { deleteWeight, getBodyLogs, logWeight } from '../../db/body';
 import { useSettings } from '../../db/settings';
 import {
-  currentAverage, formatDayLabel, formatSignedWeight, isValidBodyWeight, weightChange, weightChangeTitle, weightChart, weightEntries, type WeightEntry,
+  currentAverage, formatDayLabel, formatSignedWeight, isValidBodyWeight, logDay, weightChange, weightChangeTitle, weightChart, weightEntries, type WeightEntry,
 } from '../../domain/body';
 import { describeTrend, rangeStart, RANGES, type RangeId } from '../../domain/exerciseProgress';
 import { formatDate } from '../../domain/format';
@@ -23,9 +23,10 @@ const errorText = (e: unknown): string => (e instanceof Error ? e.message : Stri
 
 /**
  * Registro rápido: viene relleno con el último peso, así que repetirlo es un solo toque en «Guardar peso».
+ * Al cambiar de fecha, si ese día ya tiene peso se rellena con él.
  * `day` es `null` mientras la fecha sea «hoy»: así sigue al reloj aunque la app se quede abierta de un día para otro.
  */
-function QuickWeightForm({ lastKg, unit, today }: { lastKg?: number; unit: Unit; today: string }) {
+function QuickWeightForm({ lastKg, unit, today, weightOfDay }: { lastKg?: number; unit: Unit; today: string; weightOfDay: (day: string) => number | undefined }) {
   const [text, setText] = useState(() => (lastKg === undefined ? '' : toText(toDisplay(lastKg, unit))));
   const [day, setDay] = useState<string | null>(null);
   const shownDay = day ?? today;
@@ -104,7 +105,14 @@ function QuickWeightForm({ lastKg, unit, today }: { lastKg?: number; unit: Unit;
           value={shownDay}
           max={today}
           onChange={(e) => {
-            setDay(e.target.value === '' || e.target.value === today ? null : e.target.value);
+            const next = e.target.value === '' ? today : e.target.value;
+            setDay(next === today ? null : next);
+            // Al elegir un día con peso se enseña ese peso (si no, guardar sin mirar lo sustituiría por el último); sin peso, se deja lo escrito.
+            const kg = weightOfDay(next);
+            if (kg !== undefined) {
+              setText(toText(toDisplay(kg, unit)));
+              setInvalid(false);
+            }
             setSaved(null);
           }}
         />
@@ -138,7 +146,8 @@ export function WeightView() {
   const entries = weightEntries(logs);
   const last = entries[entries.length - 1];
   // Con key={unit}, el campo se vuelve a rellenar en la unidad correcta si los ajustes cargan o cambian después.
-  const form = <QuickWeightForm key={unit} lastKg={last?.weightKg} unit={unit} today={today} />;
+  const weightOfDay = (d: string) => logs.find((l) => l.weightKg !== undefined && logDay(l) === d)?.weightKg;
+  const form = <QuickWeightForm key={unit} lastKg={last?.weightKg} unit={unit} today={today} weightOfDay={weightOfDay} />;
   if (!last) {
     return (
       <>

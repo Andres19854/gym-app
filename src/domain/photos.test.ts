@@ -36,8 +36,8 @@ test('defaultComparison: la más reciente frente a la más antigua de la misma p
   ];
   expect(defaultComparison(photos)).toEqual({ beforeId: 'f-oct', afterId: 'f-dic' });
   expect(defaultComparison(photos, 'f-nov')).toEqual({ beforeId: 'f-oct', afterId: 'f-nov' });
-  // sin otra foto de lado anterior: la más antigua de las demás
-  expect(defaultComparison(photos, 'l-sep')).toEqual({ beforeId: 'f-oct', afterId: 'l-sep' });
+  // desde la foto más antigua: «antes» sigue siendo la más antigua de las dos
+  expect(defaultComparison(photos, 'l-sep')).toEqual({ beforeId: 'l-sep', afterId: 'f-oct' });
   expect(defaultComparison(photos, 'no-existe')).toEqual({ beforeId: 'f-oct', afterId: 'f-dic' });
   expect(defaultComparison([photos[0]])).toBeNull();
 });

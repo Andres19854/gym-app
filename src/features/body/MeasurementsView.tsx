@@ -35,6 +35,11 @@ function MeasurementFields({ day, log }: { day: string; log?: BodyLog }) {
       return;
     }
     setInvalid([]);
+    const nothing = parsed.values.bodyFatPct === undefined && Object.values(parsed.values.measurements).every((cm) => cm === undefined);
+    if (nothing && !(log && hasMeasurements(log))) {
+      setError('Escribe al menos una medida.');
+      return;
+    }
     setSaving(true);
     try {
       await saveMeasurements(day, parsed.values, Date.now());

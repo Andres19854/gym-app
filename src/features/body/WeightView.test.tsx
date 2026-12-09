@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { WeightView } from './WeightView';
 import { getBodyLogs, logWeight } from '../../db/body';
 import { updateSettings } from '../../db/settings';
@@ -157,4 +157,20 @@ test('borra un registro tras confirmar', async () => {
   expect(window.confirm).toHaveBeenCalledWith('¿Borrar el peso del lun, 7 dic 2026?');
   await waitFor(async () => expect((await getBodyLogs()).map((l) => l.weightKg)).toEqual([80]));
   expect(screen.queryByRole('button', { name: 'Borrar el peso del lun, 7 dic 2026' })).toBeNull();
+});
+
+test('al elegir un día pasado con peso, el campo enseña el de ese día y no el último', async () => {
+  await logWeight('2026-12-05', 79.2, NOW);
+  await logWeight('2026-12-08', 80.4, NOW);
+  const { user } = renderWeight();
+  const input = await screen.findByLabelText('Peso (kg)');
+  expect(input).toHaveValue('80,4');
+  fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-12-05' } });
+  expect(input).toHaveValue('79,2');
+  // un día sin peso conserva lo que hay escrito
+  fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-12-06' } });
+  expect(input).toHaveValue('79,2');
+  fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-12-05' } });
+  await user.click(screen.getByRole('button', { name: 'Guardar peso' }));
+  await waitFor(async () => expect((await getBodyLogs()).map((l) => l.weightKg)).toEqual([79.2, 80.4]));
 });
