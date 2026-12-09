@@ -1181,3 +1181,74 @@ select.set-type.is-empty {
 .compare figcaption strong {
   color: var(--text);
 }
+
+/* Fase 4: Rutinas — plantillas de inicio */
+.template-card {
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+}
+/* La recomendada para empezar: borde de acento, etiqueta y el único botón principal */
+.template-card.is-recommended {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-1);
+}
+.template-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-1) 10px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.template-card h2 {
+  font-size: var(--fs-lg);
+  margin: 0 0 var(--sp-1);
+}
+.template-desc {
+  font-size: var(--fs-base);
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 0 0 var(--sp-1);
+}
+.template-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  margin: 0;
+}
+.template-details {
+  margin: var(--sp-2) 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.template-details > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--tap);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.template-details > summary::-webkit-details-marker {
+  display: none;
+}
+.template-details > summary .help-chevron {
+  transition: transform var(--dur) var(--ease);
+}
+.template-details[open] > summary .help-chevron {
+  transform: rotate(180deg);
+}
+.template-routine h3 {
+  font-size: var(--fs-base);
+  margin: var(--sp-2) 0 var(--sp-1);
+  color: var(--text);
+}
+.template-routine ul {
+  margin: 0;
+  padding: 0 0 0 var(--sp-5);
+  line-height: 1.6;
+}

@@ -41,11 +41,15 @@ export function RoutinesPage() {
       {error && <ErrorAlert>{error}</ErrorAlert>}
       {routines?.length === 0 && (
         <EmptyState icon="list" title="Sin rutinas todavía">
-          <p>Aún no tienes rutinas. Crea una, por ejemplo «Empuje», «Tirón» o «Pierna».</p>
+          <p>Aún no tienes rutinas. Si no sabes por dónde empezar, una plantilla te crea rutinas completas en un toque.</p>
           <p className="small">Una rutina es la lista de ejercicios que haces un día, con sus series, repeticiones y descanso.</p>
-          <button className="btn btn-primary btn-lg" onClick={() => run(handleNew)}>
+          <Link className="btn btn-primary btn-lg btn-block" to="/routines/templates">
+            <Icon name="sparkle" size={18} />
+            Crear desde plantilla
+          </Link>
+          <button className="btn btn-block" onClick={() => run(handleNew)}>
             <Icon name="plus" size={18} />
-            Crear mi primera rutina
+            Crear rutina vacía
           </button>
         </EmptyState>
       )}
@@ -97,6 +101,12 @@ export function RoutinesPage() {
           </div>
         </div>
       ))}
+      {routines && routines.length > 0 && (
+        <Link className="btn btn-block" to="/routines/templates">
+          <Icon name="sparkle" size={18} />
+          Crear desde plantilla
+        </Link>
+      )}
     </>
   );
 }

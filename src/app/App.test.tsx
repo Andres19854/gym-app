@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from './App';
 
+const renderApp = (path = '/') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+
 test('muestra las 5 pestañas y navega entre ellas', async () => {
   const user = userEvent.setup();
   render(
@@ -55,4 +62,9 @@ test('el comparador de fotos tiene ruta', async () => {
     </MemoryRouter>,
   );
   expect(await screen.findByRole('heading', { name: 'Necesitas al menos dos fotos' })).toBeInTheDocument();
+});
+
+test('las plantillas tienen ruta', async () => {
+  renderApp('/routines/templates');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Plantillas' })).toBeInTheDocument();
 });

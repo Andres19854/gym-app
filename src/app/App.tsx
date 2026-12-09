@@ -17,6 +17,7 @@ import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
+import { TemplatesPage } from '../features/routines/TemplatesPage';
 
 // Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
 const ExerciseProgressPage = lazy(() => import('../features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })));
@@ -31,6 +32,7 @@ export function AppRoutes() {
             <Routes>
               <Route path="/" element={<StartPage />} />
               <Route path="/routines" element={<RoutinesPage />} />
+              <Route path="/routines/templates" element={<TemplatesPage />} />
               <Route path="/routines/:id" element={<RoutineEditorPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/progress/workout/:id" element={<WorkoutDetailPage />} />

@@ -12,6 +12,7 @@ const renderStart = () => renderAt('/', { '/': <StartPage /> });
 test('sin rutinas invita a crear una y permite el entreno libre', async () => {
   const { user } = renderStart();
   expect(await screen.findByText(/Crea tu primera rutina/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Elegir una plantilla' })).toHaveAttribute('href', '/routines/templates');
   await user.click(screen.getByRole('button', { name: 'Entreno libre' }));
   expect((await screen.findByTestId('location')).textContent).toBe('/workout');
   expect(await getActiveWorkout()).toMatchObject({ name: 'Entreno libre' });
