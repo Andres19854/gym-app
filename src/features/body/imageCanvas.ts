@@ -32,12 +32,12 @@ export async function decodeImage(file: Blob): Promise<DecodedImage> {
 }
 
 /** Dibuja la imagen a `width × height` sobre fondo blanco (las transparencias no existen en JPEG) y la codifica en JPEG. */
-export function encodeJpeg(source: CanvasImageSource, width: number, height: number, quality: number): Promise<Blob> {
+export async function encodeJpeg(source: CanvasImageSource, width: number, height: number, quality: number): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return Promise.reject(new Error('El navegador no permite procesar imágenes'));
+  if (!ctx) throw new Error('El navegador no permite procesar imágenes');
   ctx.fillStyle = 'white';
   ctx.fillRect(0, 0, width, height);
   ctx.imageSmoothingQuality = 'high';

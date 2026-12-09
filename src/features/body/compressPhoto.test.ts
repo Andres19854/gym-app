@@ -55,3 +55,12 @@ test('una imagen sin medidas no se guarda', async () => {
   expect(encodeJpeg).not.toHaveBeenCalled();
   expect(close).toHaveBeenCalledTimes(1);
 });
+
+test('si la codificación lanza de forma síncrona, también da el mensaje en español y libera la imagen', async () => {
+  const close = decoded(2000, 1000);
+  vi.mocked(encodeJpeg).mockImplementation(() => {
+    throw new DOMException('x', 'InvalidStateError');
+  });
+  await expect(compressPhoto(photo)).rejects.toThrow(COMPRESS_FAILED);
+  expect(close).toHaveBeenCalledTimes(1);
+});

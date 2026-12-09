@@ -23,9 +23,11 @@ export async function compressPhoto(file: Blob): Promise<Blob> {
   try {
     const size = fitWithin(image.width, image.height, PHOTO_MAX_SIDE);
     if (!size) throw new Error(UNREADABLE_PHOTO);
-    return await encodeJpeg(image.source, size.width, size.height, PHOTO_QUALITY).catch(() => {
+    try {
+      return await encodeJpeg(image.source, size.width, size.height, PHOTO_QUALITY);
+    } catch {
       throw new Error(COMPRESS_FAILED);
-    });
+    }
   } finally {
     image.close();
   }
