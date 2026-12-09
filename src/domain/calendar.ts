@@ -19,6 +19,22 @@ export function sameMonth(a: MonthRef, b: MonthRef): boolean {
   return a.year === b.year && a.month === b.month;
 }
 
+/** `AAAA-MM` (mes de 1 a 12), el formato del parámetro `mes` de la URL. */
+export function formatMonthParam(m: MonthRef): string {
+  return `${m.year}-${String(m.month + 1).padStart(2, '0')}`;
+}
+
+/** Mes de un parámetro `AAAA-MM`. Si no es válido o es posterior al mes de `now`, el mes de `now`. */
+export function parseMonthParam(value: string | null, now: number): MonthRef {
+  const current = monthOf(now);
+  const m = value === null ? null : /^(\d{4})-(\d{2})$/.exec(value);
+  if (!m) return current;
+  const month = Number(m[2]) - 1;
+  if (month < 0 || month > 11) return current;
+  const parsed = { year: Number(m[1]), month };
+  return formatMonthParam(parsed) > formatMonthParam(current) ? current : parsed;
+}
+
 export function monthStart(m: MonthRef): number {
   return new Date(m.year, m.month, 1).getTime();
 }

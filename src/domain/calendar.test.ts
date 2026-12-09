@@ -1,4 +1,4 @@
-import { addMonths, monthGrid, monthOf, sameMonth, workoutsByDay } from './calendar';
+import { addMonths, formatMonthParam, monthGrid, monthOf, parseMonthParam, sameMonth, workoutsByDay } from './calendar';
 
 const day = (ts: number | null) => (ts === null ? null : new Date(ts).getDate());
 
@@ -44,4 +44,23 @@ test('workoutsByDay agrupa por día local en orden de inicio', () => {
   expect(map.get('2026-12-06')?.map((w) => w.id)).toEqual(['domingo-noche']);
   expect(map.get('2026-12-07')?.map((w) => w.id)).toEqual(['lunes-madrugada']);
   expect(map.has('2026-12-09')).toBe(false);
+});
+
+test('parseMonthParam valida AAAA-MM y cae en el mes actual si no vale o es posterior', () => {
+  const now = new Date(2026, 11, 9, 12).getTime();
+  const current = { year: 2026, month: 11 };
+  expect(parseMonthParam('2026-10', now)).toEqual({ year: 2026, month: 9 });
+  expect(parseMonthParam('2026-12', now)).toEqual(current);
+  expect(parseMonthParam('2027-01', now)).toEqual(current);
+  expect(parseMonthParam('2026-13', now)).toEqual(current);
+  expect(parseMonthParam('2026-00', now)).toEqual(current);
+  expect(parseMonthParam('2026-1', now)).toEqual(current);
+  expect(parseMonthParam('abc', now)).toEqual(current);
+  expect(parseMonthParam('', now)).toEqual(current);
+  expect(parseMonthParam(null, now)).toEqual(current);
+});
+
+test('formatMonthParam escribe AAAA-MM con el mes de 1 a 12', () => {
+  expect(formatMonthParam({ year: 2026, month: 9 })).toBe('2026-10');
+  expect(formatMonthParam({ year: 2026, month: 0 })).toBe('2026-01');
 });

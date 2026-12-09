@@ -1,5 +1,7 @@
 import { screen, within } from '@testing-library/react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CalendarView } from './CalendarView';
+import { db } from '../../db/db';
 import { resetAndSeed } from '../../test/db';
 import { createFinishedWorkout } from '../../test/factories';
 import { renderAt } from '../../test/render';
@@ -63,4 +65,71 @@ test('sin entrenos explica qué se marcará', async () => {
   renderCalendar();
   expect(await screen.findByText('Los días en los que termines un entreno aparecerán marcados en el calendario.')).toBeInTheDocument();
   expect(screen.getByLabelText('Racha actual')).toHaveTextContent('0');
+});
+
+function WorkoutStub() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Volver</button>;
+}
+
+function CalendarWithLocation() {
+  const location = useLocation();
+  return (
+    <>
+      <CalendarView />
+      <p data-testid="search">{location.search}</p>
+    </>
+  );
+}
+
+const renderRoutes = (path: string) =>
+  renderAt(path, { '/progress': <CalendarWithLocation />, '/progress/workout/:id': <WorkoutStub /> });
+
+test('el mes se guarda en la URL y se conserva al abrir un día y volver', async () => {
+  const id = await createFinishedWorkout({ startedAt: at(2026, 11, 20), sets: [] });
+  const { user } = renderRoutes('/progress?vista=calendario');
+  await user.click(await screen.findByRole('button', { name: 'Mes anterior' }));
+  expect(screen.getByTestId('search')).toHaveTextContent('?vista=calendario&mes=2026-11');
+  await user.click(screen.getByRole('link', { name: 'viernes, 20 de noviembre: entrenado' }));
+  expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Volver' }));
+  expect(await screen.findByRole('heading', { name: 'noviembre de 2026' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'viernes, 20 de noviembre: entrenado' })).toHaveAttribute('href', `/progress/workout/${id}`);
+});
+
+test('un mes de la URL no válido o posterior al actual muestra el mes actual', async () => {
+  for (const mes of ['2027-03', '2026-13', 'abc']) {
+    const { unmount } = renderRoutes(`/progress?vista=calendario&mes=${mes}`);
+    expect(await screen.findByRole('heading', { name: 'diciembre de 2026' })).toBeInTheDocument();
+    unmount();
+  }
+});
+
+test('volver al mes actual quita el mes de la URL', async () => {
+  const { user } = renderRoutes('/progress?vista=calendario&mes=2026-11');
+  await user.click(await screen.findByRole('button', { name: 'Mes siguiente' }));
+  expect(screen.getByRole('heading', { name: 'diciembre de 2026' })).toBeInTheDocument();
+  expect(screen.getByTestId('search')).toHaveTextContent(/^\?vista=calendario$/);
+});
+
+test('la etiqueta de días entrenados nombra el mes que se ve', async () => {
+  await createFinishedWorkout({ startedAt: at(2026, 11, 20), sets: [] });
+  await createFinishedWorkout({ startedAt: at(2026, 11, 21), sets: [] });
+  const { user } = renderCalendar();
+  expect(await screen.findByText('días este mes')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Mes anterior' }));
+  expect(screen.getByLabelText('Días entrenados en el mes')).toHaveTextContent('2');
+  expect(screen.getByText('días en noviembre de 2026')).toBeInTheDocument();
+  expect(screen.queryByText('días este mes')).toBeNull();
+});
+
+test('la hoja del día se actualiza con los datos en vivo', async () => {
+  const first = await createFinishedWorkout({ startedAt: at(2026, 12, 1, 8), sets: bench });
+  await createFinishedWorkout({ startedAt: at(2026, 12, 1, 19), sets: bench });
+  const { user } = renderCalendar();
+  await user.click(await screen.findByRole('button', { name: 'martes, 1 de diciembre: 2 entrenos' }));
+  const dialog = screen.getByRole('dialog', { name: 'Entrenos del martes, 1 de diciembre' });
+  expect(within(dialog).getAllByRole('link')).toHaveLength(2);
+  await db.workouts.update(first, { name: 'Renombrado' });
+  expect(await within(dialog).findByText('Renombrado')).toBeInTheDocument();
 });
