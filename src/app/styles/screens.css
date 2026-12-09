@@ -1052,3 +1052,37 @@ select.set-type.is-empty {
   height: 16px;
   border-radius: 4px;
 }
+
+/* Fase 3: Cuerpo — peso */
+.weight-stepper {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  gap: var(--sp-2);
+  align-items: center;
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.weight-field {
+  position: relative;
+  display: block;
+}
+.weight-input {
+  min-height: 56px;
+  padding-right: 44px;
+  padding-left: 44px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.weight-unit {
+  position: absolute;
+  right: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.body-note {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
