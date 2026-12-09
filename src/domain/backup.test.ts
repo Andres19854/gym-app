@@ -92,3 +92,19 @@ test('rechaza más de un entreno en curso', () => {
     error: 'La copia tiene más de un entreno en curso',
   });
 });
+
+test('rechaza registros corporales y fotos que la pestaña Cuerpo no podría mostrar', () => {
+  const b = valid();
+  const withData = (patch: Record<string, unknown>) => validateBackup({ ...b, data: { ...b.data, ...patch } });
+  const log = { id: 'l', date: 1, weightKg: 80, bodyFatPct: 18, measurements: { cintura: 82 } };
+  const photo = { id: 'p', date: 1, pose: 'frente', dataUrl: 'data:image/jpeg;base64,aG9sYQ==' };
+  expect(withData({ bodyLogs: [log, { id: 'm', date: 2 }], photos: [photo] }).ok).toBe(true);
+  const badLogs = 'Registros corporales no válidos';
+  expect(withData({ bodyLogs: [{ ...log, date: '1' }] })).toEqual({ ok: false, error: badLogs });
+  expect(withData({ bodyLogs: [{ ...log, weightKg: '80' }] })).toEqual({ ok: false, error: badLogs });
+  expect(withData({ bodyLogs: [{ ...log, bodyFatPct: null }] })).toEqual({ ok: false, error: badLogs });
+  expect(withData({ bodyLogs: [{ ...log, measurements: { cintura: '82' } }] })).toEqual({ ok: false, error: badLogs });
+  expect(withData({ bodyLogs: [{ ...log, measurements: [82] }] })).toEqual({ ok: false, error: badLogs });
+  expect(withData({ photos: [{ ...photo, pose: 'perfil' }] })).toEqual({ ok: false, error: 'Fotos no válidas' });
+  expect(withData({ photos: [{ ...photo, date: undefined }] })).toEqual({ ok: false, error: 'Fotos no válidas' });
+});
