@@ -68,3 +68,10 @@ test('las plantillas tienen ruta', async () => {
   renderApp('/routines/templates');
   expect(await screen.findByRole('heading', { level: 1, name: 'Plantillas' })).toBeInTheDocument();
 });
+
+test('la ayuda tiene ruta y admite enlaces directos', async () => {
+  Element.prototype.scrollIntoView = () => {};
+  renderApp('/more/help#rpe');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Ayuda' })).toBeInTheDocument();
+  expect(screen.getByRole('article', { name: 'RPE' })).toHaveClass('is-target');
+});

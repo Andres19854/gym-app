@@ -9,6 +9,7 @@ test('enlaza a las herramientas', () => {
     ['Calculadora de discos', '#/more/plates'],
     ['Ajustes', '#/more/settings'],
     ['Copia de seguridad', '#/more/backup'],
+    ['Ayuda', '#/more/help'],
   ];
   for (const [name] of links) {
     expect(screen.getByRole('link', { name: new RegExp(name) })).toBeInTheDocument();

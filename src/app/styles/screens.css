@@ -1252,3 +1252,34 @@ select.set-type.is-empty {
   padding: 0 0 0 var(--sp-5);
   line-height: 1.6;
 }
+
+/* Fase 4: Ayuda (glosario y guías) */
+.help-entry {
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--sp-4));
+}
+.help-entry h3 {
+  font-size: var(--fs-md);
+  margin: 0 0 var(--sp-2);
+}
+.help-entry p,
+.help-entry li {
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.help-entry p:last-child {
+  margin-bottom: 0;
+}
+.help-entry ol {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-5);
+}
+.help-entry ol:last-child {
+  margin-bottom: 0;
+}
+/* La entrada a la que lleva un enlace directo (/more/help#rpe) */
+.help-entry.is-target {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-1);
+}

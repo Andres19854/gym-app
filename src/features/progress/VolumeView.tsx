@@ -22,7 +22,7 @@ export function VolumeView() {
 
   return (
     <>
-      <Hint>Volumen: cuántas series de trabajo hace cada grupo muscular por semana. {VOLUME_RULE}</Hint>
+      <Hint more="volumen">Volumen: cuántas series de trabajo hace cada grupo muscular por semana. {VOLUME_RULE}</Hint>
       {rows.length === 0 ? (
         <EmptyState icon="body" title={`Sin series en las últimas ${VOLUME_WEEKS} semanas`}>
           <p>Termina un entreno con series de trabajo y verás aquí qué músculos has trabajado cada semana.</p>

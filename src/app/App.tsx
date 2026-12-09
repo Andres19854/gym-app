@@ -17,6 +17,7 @@ import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
+import { HelpPage } from '../features/help/HelpPage';
 import { TemplatesPage } from '../features/routines/TemplatesPage';
 
 // Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
@@ -51,6 +52,7 @@ export function AppRoutes() {
               <Route path="/more/plates" element={<PlatesPage />} />
               <Route path="/more/settings" element={<SettingsPage />} />
               <Route path="/more/backup" element={<BackupPage />} />
+              <Route path="/more/help" element={<HelpPage />} />
               <Route path="/workout" element={<ActiveWorkoutPage />} />
               <Route path="/workout/summary/:id" element={<SummaryPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -133,3 +133,8 @@ test('la hoja del día se actualiza con los datos en vivo', async () => {
   await db.workouts.update(first, { name: 'Renombrado' });
   expect(await within(dialog).findByText('Renombrado')).toBeInTheDocument();
 });
+
+test('la explicación de la racha enlaza a su entrada de Ayuda', async () => {
+  renderCalendar();
+  expect(await screen.findByRole('link', { name: 'Más en Ayuda' })).toHaveAttribute('href', '/more/help#racha');
+});

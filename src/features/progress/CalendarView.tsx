@@ -59,7 +59,7 @@ export function CalendarView() {
         <Stat icon="trophy" tone="accent" value={best} valueLabel="Racha máxima" label={best === 1 ? 'semana, tu mejor racha' : 'semanas, tu mejor racha'} />
         <Stat icon="calendar" value={trainedInMonth} valueLabel="Días entrenados en el mes" label={`${trainedInMonth === 1 ? 'día' : 'días'} ${sameMonth(month, monthOf(now)) ? 'este mes' : `en ${title}`}`} />
       </div>
-      <Hint>Racha: semanas seguidas (de lunes a domingo) con al menos un entreno. La semana en curso no la rompe hasta que termina.</Hint>
+      <Hint more="racha">Racha: semanas seguidas (de lunes a domingo) con al menos un entreno. La semana en curso no la rompe hasta que termina.</Hint>
       <div className="card">
         <div className="calendar-header">
           <button className="btn btn-ghost btn-icon" aria-label="Mes anterior" onClick={() => goToMonth(addMonths(month, -1))}>
