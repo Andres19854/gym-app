@@ -41,7 +41,8 @@ test('muestra estadísticas y récords, y actualiza la rutina', async () => {
 
 test('entreno inexistente', async () => {
   renderSummary('no-existe');
-  expect(await screen.findByText('Entreno no encontrado.')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 2, name: 'Entreno no encontrado' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ver el historial' })).toHaveAttribute('href', '/progress?vista=historial');
 });
 
 test('muestra un error si no se puede actualizar la rutina', async () => {

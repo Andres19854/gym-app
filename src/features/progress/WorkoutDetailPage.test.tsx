@@ -133,6 +133,31 @@ test('borra el entreno tras confirmar y vuelve atrás (al historial si se entró
   expect(await db.sets.where('workoutId').equals(id).count()).toBe(0);
 });
 
+test('al borrar no se ve «Entreno no encontrado» mientras se vuelve atrás', async () => {
+  const id = await seed();
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  const { user } = renderDetail(id);
+  const button = await screen.findByRole('button', { name: 'Borrar entreno' });
+  // el borrado tarda en resolverse: la consulta en vivo se relanza antes de que se vuelva atrás
+  const original = db.transaction.bind(db) as (...args: unknown[]) => Promise<unknown>;
+  vi.spyOn(db, 'transaction').mockImplementation((async (...args: unknown[]) => {
+    const result = await original(...args);
+    await new Promise((r) => setTimeout(r, 100));
+    return result;
+  }) as never);
+  let flashed = false;
+  const observer = new MutationObserver((records) => {
+    for (const r of records) for (const n of r.addedNodes) if (n.textContent?.includes('Entreno no encontrado')) flashed = true;
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  await user.click(button);
+  await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/progress?vista=historial'));
+  // deja correr la consulta en vivo que se relanza tras el borrado
+  await new Promise((r) => setTimeout(r, 50));
+  observer.disconnect();
+  expect(flashed).toBe(false);
+});
+
 test('entreno inexistente o en curso', async () => {
   const { unmount } = renderDetail('no-existe');
   expect(await screen.findByRole('heading', { name: 'Entreno no encontrado' })).toBeInTheDocument();

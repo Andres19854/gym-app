@@ -25,12 +25,14 @@ export function WorkoutDetailPage() {
   const exerciseMap = useExerciseMap();
   const goBack = useGoBack(HISTORY);
   const [error, setError] = useState<string | null>(null);
+  /** Mientras se borra no pintamos nada: la consulta en vivo ya no encuentra el entreno pero aún no se ha vuelto atrás. */
+  const [deleting, setDeleting] = useState(false);
   /** Momento en que se abrió la hoja de fecha (null = cerrada). */
   const [dateSheetAt, setDateSheetAt] = useState<number | null>(null);
   const data = useLiveQuery(async () => ({ id, workout: (await db.workouts.get(id)) ?? null, sets: await getWorkoutSets(id) }), [id]);
 
   // useLiveQuery devuelve el resultado anterior mientras cambia el id: no pintamos el entreno equivocado.
-  if (!data || data.id !== id || !exerciseMap) return null;
+  if (!data || data.id !== id || !exerciseMap || deleting) return null;
 
   const header = (title: string) => (
     <header className="page-header detail-header">
@@ -74,7 +76,14 @@ export function WorkoutDetailPage() {
   function handleDelete() {
     if (!window.confirm('¿Borrar este entreno? Se borrarán todas sus series.')) return;
     setError(null);
-    discardWorkout(id).then(goBack, (e: unknown) => setError(message(e)));
+    setDeleting(true);
+    discardWorkout(id).then(
+      () => goBack(),
+      (e: unknown) => {
+        setDeleting(false);
+        setError(message(e));
+      },
+    );
   }
 
   const exerciseIds = [...new Set([...workout.exercises.map((e) => e.exerciseId), ...sets.map((s) => s.exerciseId)])];
