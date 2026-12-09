@@ -127,6 +127,8 @@
   --chart-grid: var(--border);
   --chart-axis: var(--text-2);
   --chart-surface: var(--surface-1);
+  /* Serie secundaria (fase 3): los pesos diarios bajo la media móvil */
+  --chart-muted: var(--text-3);
 
   /* Rampa de calor (fase 2): un solo tono, de cerca de la superficie a intenso */
   --heat-1: color-mix(in srgb, var(--chart-series) 18%, var(--surface-1));

@@ -1052,3 +1052,132 @@ select.set-type.is-empty {
   height: 16px;
   border-radius: 4px;
 }
+
+/* Fase 3: Cuerpo — peso */
+.weight-stepper {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  gap: var(--sp-2);
+  align-items: center;
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.weight-field {
+  position: relative;
+  display: block;
+}
+.weight-input {
+  min-height: 56px;
+  padding-right: 44px;
+  padding-left: 44px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.weight-unit {
+  position: absolute;
+  right: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.body-note {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+
+/* Fase 3: Cuerpo — medidas */
+.measure-grid {
+  row-gap: 0;
+}
+
+/* Fase 3: Cuerpo — fotos */
+.photo-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.photo-actions .btn {
+  padding: 0 var(--sp-2);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+.photo-grid {
+  list-style: none;
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.photo-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: pointer;
+}
+.photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-pose {
+  position: absolute;
+  left: var(--sp-1);
+  bottom: var(--sp-1);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--overlay);
+  color: var(--text);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+.photo-full {
+  display: block;
+  width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+/* Fase 3: Cuerpo — comparador */
+.compare-pickers {
+  margin-bottom: var(--sp-4);
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.compare figure {
+  margin: 0;
+  min-width: 0;
+}
+.compare-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.compare figcaption {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.compare figcaption strong {
+  color: var(--text);
+}

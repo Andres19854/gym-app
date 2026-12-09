@@ -1,5 +1,6 @@
 import { SET_TYPES, type BodyLog, type Exercise, type ProgressPhoto, type Routine, type Settings, type Workout, type WorkoutSet } from '../db/types';
 import { isoDate } from './format';
+import { POSES } from './photos';
 
 export const BACKUP_APP = 'gym-app';
 export const BACKUP_VERSION = 1;
@@ -69,8 +70,17 @@ export function validateBackup(input: unknown): ValidationResult {
   if (workouts.filter((w) => w.status === 'in_progress').length > 1) {
     return { ok: false, error: 'La copia tiene más de un entreno en curso' };
   }
+  const bodyLogs = data.bodyLogs as Record<string, unknown>[];
+  const optionalNumber = (v: unknown) => v === undefined || (typeof v === 'number' && Number.isFinite(v));
+  const validMeasurements = (m: unknown) => m === undefined || (isObject(m) && Object.values(m).every(optionalNumber));
+  if (!bodyLogs.every((l) => typeof l.date === 'number' && optionalNumber(l.weightKg) && optionalNumber(l.bodyFatPct) && validMeasurements(l.measurements))) {
+    return { ok: false, error: 'Registros corporales no válidos' };
+  }
+  const poses: string[] = POSES.map((p) => p.id);
   const photos = data.photos as Record<string, unknown>[];
-  if (!photos.every((p) => typeof p.dataUrl === 'string')) return { ok: false, error: 'Fotos no válidas' };
+  if (!photos.every((p) => typeof p.dataUrl === 'string' && typeof p.date === 'number' && typeof p.pose === 'string' && poses.includes(p.pose))) {
+    return { ok: false, error: 'Fotos no válidas' };
+  }
   if (!photos.every((p) => PHOTO_DATA_URL.test(p.dataUrl as string))) return { ok: false, error: 'La copia tiene fotos dañadas.' };
   return { ok: true, backup: input as unknown as BackupFile };
 }
