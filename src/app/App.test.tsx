@@ -26,7 +26,7 @@ test('muestra las 5 pestañas y navega entre ellas', async () => {
       <AppRoutes />
     </MemoryRouter>,
   );
-  const nav = screen.getByRole('navigation', { name: 'Navegación principal' });
+  const nav = await screen.findByRole('navigation', { name: 'Navegación principal' });
   for (const label of ['Entrenar', 'Rutinas', 'Progreso', 'Cuerpo', 'Más']) {
     expect(within(nav).getByRole('link', { name: new RegExp(label) })).toBeInTheDocument();
   }
@@ -106,4 +106,12 @@ test('con una rutina ya creada, el inicio no muestra la bienvenida aunque no se 
 test('la bienvenida se puede abrir a mano aunque ya se haya visto', async () => {
   renderApp('/welcome');
   expect(await screen.findByRole('heading', { level: 1, name: 'Te damos la bienvenida' })).toBeInTheDocument();
+});
+
+test('en `/` no pinta la barra de pestañas hasta saber si toca la bienvenida', async () => {
+  await resetAndSeed(); // app sin usar: la bienvenida aún no se ha visto
+  renderApp('/');
+  expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Te damos la bienvenida' })).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).not.toBeInTheDocument();
 });

@@ -17,21 +17,26 @@ import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
-import { HelpPage } from '../features/help/HelpPage';
 import { FirstRunGate } from '../features/onboarding/FirstRunGate';
-import { WelcomePage } from '../features/onboarding/WelcomePage';
-import { TemplatesPage } from '../features/routines/TemplatesPage';
+import { useShouldShowWelcome } from '../db/onboarding';
 
+// Pantallas poco frecuentes: chunks aparte para que el principal no pase de 500 kB.
+const HelpPage = lazy(() => import('../features/help/HelpPage').then((m) => ({ default: m.HelpPage })));
+const WelcomePage = lazy(() => import('../features/onboarding/WelcomePage').then((m) => ({ default: m.WelcomePage })));
+const TemplatesPage = lazy(() => import('../features/routines/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 // Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
 const ExerciseProgressPage = lazy(() => import('../features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })));
 
 export function AppRoutes() {
   const location = useLocation();
+  // En `/`, mientras la puerta decide si hay bienvenida, no se pinta la barra (evita un parpadeo en el primer arranque).
+  const deciding = useShouldShowWelcome() === undefined && location.pathname === '/';
   return (
     <div className="app">
       <main className="app-main">
         <RestTimerProvider>
           <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={null}>
             <Routes>
               <Route
                 path="/"
@@ -67,11 +72,12 @@ export function AppRoutes() {
               <Route path="/workout/summary/:id" element={<SummaryPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </ErrorBoundary>
         </RestTimerProvider>
       </main>
       {/* La bienvenida ocupa la pantalla entera: sin pestañas, para que «Saltar» sea la única salida */}
-      {location.pathname !== '/welcome' && <BottomNav />}
+      {location.pathname !== '/welcome' && !deciding && <BottomNav />}
     </div>
   );
 }
