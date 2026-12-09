@@ -1283,3 +1283,47 @@ select.set-type.is-empty {
   border-color: var(--accent-line);
   background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-1);
 }
+
+/* Fase 4: Bienvenida (pantalla completa, sin pestañas) */
+.welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0 calc(-1 * var(--sp-3)) var(--sp-3) 0;
+}
+.welcome-top .eyebrow {
+  margin: 0;
+}
+.welcome-title {
+  margin-bottom: var(--sp-3);
+}
+/* El título recibe el foco al cambiar de paso (tabindex="-1"): no necesita anillo */
+.welcome-title:focus {
+  outline: none;
+}
+.welcome-loop {
+  list-style: none;
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+}
+.welcome-loop li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  line-height: 1.4;
+}
+.welcome-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+}
+.welcome-actions .btn {
+  flex: 1;
+}

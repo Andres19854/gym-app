@@ -6,7 +6,7 @@ import { addTemplate } from '../../db/templates';
 import { ROUTINE_TEMPLATES, type RoutineTemplate } from '../../domain/templates';
 
 /** Las plantillas de inicio con su descripción, sus ejercicios (plegados) y un botón para añadirlas. */
-export function TemplateList({ onAdded }: { onAdded: (template: RoutineTemplate, routineIds: string[]) => void }) {
+export function TemplateList({ onAdded }: { onAdded: (template: RoutineTemplate, routineIds: string[]) => void | Promise<void> }) {
   const exerciseMap = useExerciseMap();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,13 +14,13 @@ export function TemplateList({ onAdded }: { onAdded: (template: RoutineTemplate,
   function add(template: RoutineTemplate) {
     setBusy(true);
     setError(null);
-    addTemplate(template.id).then(
-      (ids) => onAdded(template, ids),
-      (e: unknown) => {
+    // Si onAdded devuelve una promesa y falla, el error se muestra aquí y los botones se reactivan.
+    addTemplate(template.id)
+      .then((ids) => onAdded(template, ids))
+      .then(undefined, (e: unknown) => {
         setError(e instanceof Error ? e.message : String(e));
         setBusy(false);
-      },
-    );
+      });
   }
 
   return (

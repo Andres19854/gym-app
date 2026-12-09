@@ -18,6 +18,8 @@ import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
 import { HelpPage } from '../features/help/HelpPage';
+import { FirstRunGate } from '../features/onboarding/FirstRunGate';
+import { WelcomePage } from '../features/onboarding/WelcomePage';
 import { TemplatesPage } from '../features/routines/TemplatesPage';
 
 // Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
@@ -31,7 +33,15 @@ export function AppRoutes() {
         <RestTimerProvider>
           <ErrorBoundary resetKey={location.pathname}>
             <Routes>
-              <Route path="/" element={<StartPage />} />
+              <Route
+                path="/"
+                element={
+                  <FirstRunGate>
+                    <StartPage />
+                  </FirstRunGate>
+                }
+              />
+              <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/routines" element={<RoutinesPage />} />
               <Route path="/routines/templates" element={<TemplatesPage />} />
               <Route path="/routines/:id" element={<RoutineEditorPage />} />
@@ -60,7 +70,8 @@ export function AppRoutes() {
           </ErrorBoundary>
         </RestTimerProvider>
       </main>
-      <BottomNav />
+      {/* La bienvenida ocupa la pantalla entera: sin pestañas, para que «Saltar» sea la única salida */}
+      {location.pathname !== '/welcome' && <BottomNav />}
     </div>
   );
 }
