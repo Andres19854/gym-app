@@ -103,6 +103,26 @@ test('copiar el peso no toca series ya completadas ni anteriores, ni se copia co
   expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([70, 50, 0]);
 });
 
+test('un calentamiento completado no copia su peso a las series de trabajo; la serie de trabajo sí', async () => {
+  const id = await freeWorkoutWith('sentadilla');
+  const [w, a] = await getWorkoutSets(id);
+  await updateSet(w.id, { type: 'warmup', weightKg: 20 });
+  await toggleSetComplete(w.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([20, 0, 0]);
+  await updateSet(a.id, { weightKg: 60 });
+  await toggleSetComplete(a.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([20, 60, 60]);
+});
+
+test('una serie de trabajo no rellena un calentamiento pendiente en 0 kg', async () => {
+  const id = await freeWorkoutWith('sentadilla');
+  const [a, w] = await getWorkoutSets(id);
+  await updateSet(w.id, { type: 'warmup' });
+  await updateSet(a.id, { weightKg: 60 });
+  await toggleSetComplete(a.id);
+  expect((await getWorkoutSets(id)).map((s) => s.weightKg)).toEqual([60, 0, 60]);
+});
+
 test('addExerciseToWorkout usa los ajustes y no permite repetir', async () => {
   const id = await freeWorkoutWith('sentadilla');
   expect((await db.workouts.get(id))?.exercises).toEqual([

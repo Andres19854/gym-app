@@ -115,3 +115,17 @@ test('en `/` no pinta la barra de pestañas hasta saber si toca la bienvenida', 
   expect(await screen.findByRole('heading', { level: 1, name: 'Te damos la bienvenida' })).toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).not.toBeInTheDocument();
 });
+
+test('en `/` con bienvenida pendiente la barra no se pinta ni un instante, tampoco mientras carga su chunk', async () => {
+  await resetAndSeed();
+  renderApp('/');
+  // En cada cambio del DOM hasta que la bienvenida aparece, la barra no puede estar.
+  let seen = false;
+  const observer = new MutationObserver(() => {
+    if (screen.queryByRole('navigation', { name: 'Navegación principal' })) seen = true;
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  await screen.findByRole('heading', { level: 1, name: 'Te damos la bienvenida' });
+  observer.disconnect();
+  expect(seen).toBe(false);
+});

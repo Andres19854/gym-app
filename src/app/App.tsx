@@ -29,8 +29,9 @@ const ExerciseProgressPage = lazy(() => import('../features/progress/ExercisePro
 
 export function AppRoutes() {
   const location = useLocation();
-  // En `/`, mientras la puerta decide si hay bienvenida, no se pinta la barra (evita un parpadeo en el primer arranque).
-  const deciding = useShouldShowWelcome() === undefined && location.pathname === '/';
+  // En `/` no se pinta la barra mientras la puerta decide (undefined) ni cuando ya va a redirigir a la bienvenida (true,
+  // incluida la carga de su chunk): evita un parpadeo en el primer arranque.
+  const hideNav = useShouldShowWelcome() !== false && location.pathname === '/';
   return (
     <div className="app">
       <main className="app-main">
@@ -77,7 +78,7 @@ export function AppRoutes() {
         </RestTimerProvider>
       </main>
       {/* La bienvenida ocupa la pantalla entera: sin pestañas, para que «Saltar» sea la única salida */}
-      {location.pathname !== '/welcome' && !deciding && <BottomNav />}
+      {location.pathname !== '/welcome' && !hideNav && <BottomNav />}
     </div>
   );
 }
