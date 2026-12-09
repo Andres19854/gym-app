@@ -10,6 +10,8 @@ const EXIF_ROTATED_JPEG =
 test('cuerpo: peso en dos toques, medidas y fotos comprimidas que se comparan', async ({ page }) => {
   page.on('dialog', (dialog) => void dialog.accept());
   await page.goto('./');
+  // App sin usar: sale la bienvenida (sin pestañas). Esta prueba no va de eso, así que la salta.
+  await page.getByRole('button', { name: 'Saltar' }).click();
   const nav = page.getByRole('navigation', { name: 'Navegación principal' });
   await nav.getByRole('link', { name: /Cuerpo/ }).click();
   await expect(page.getByRole('radio', { name: 'Peso' })).toBeChecked();

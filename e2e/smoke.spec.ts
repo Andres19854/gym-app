@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 test('rutina → entreno → recuperación tras recargar → récord', async ({ page }) => {
   page.on('dialog', (dialog) => void dialog.accept());
   await page.goto('./');
+  // App sin usar: sale la bienvenida (sin pestañas). Esta prueba no va de eso, así que la salta.
+  await page.getByRole('button', { name: 'Saltar' }).click();
   const nav = page.getByRole('navigation', { name: 'Navegación principal' });
 
   // Crear la rutina «Pecho» con 2 series de press de banca
