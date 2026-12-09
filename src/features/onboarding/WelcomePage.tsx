@@ -126,7 +126,8 @@ export function WelcomePage() {
       {step === 2 && (
         <>
           <p className="lead">Elige una plantilla y tendrás tus rutinas listas para entrenar. Podrás cambiarlas cuando quieras.</p>
-          <TemplateList onAdded={() => completeWelcome().then(() => navigate('/', { replace: true }))} />
+          {/* Con las rutinas ya creadas la bienvenida no vuelve: se navega aunque falle guardar el ajuste (así reintentar no duplica). */}
+          <TemplateList onAdded={() => { const home = () => navigate('/', { replace: true }); return completeWelcome().then(home, home); }} />
           <h2 className="section-title">O sin rutina</h2>
           <button className="btn btn-block" disabled={busy} onClick={() => void startFreeWorkout()}>
             <Icon name="dumbbell" size={18} />

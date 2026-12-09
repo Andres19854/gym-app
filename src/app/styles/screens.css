@@ -176,6 +176,14 @@
   padding: 10px var(--sp-3);
   border-top: 1px solid var(--border);
 }
+/* Botones de la lista de Rutinas a 44 px (--tap), sin tocar btn-sm en el resto de la app */
+.routine-card-actions .btn-sm {
+  min-height: var(--tap);
+}
+.routine-card-actions .btn-icon.btn-sm {
+  width: var(--tap);
+  min-width: var(--tap);
+}
 .routine-card-actions .spacer {
   flex: 1;
 }

@@ -90,13 +90,12 @@ test('quien viene de otro móvil puede ir directo a restaurar una copia', async 
   expect((await getSettings()).onboardingDone).toBe(true);
 });
 
-test('si no se puede guardar al elegir una plantilla, avisa y los botones siguen activos', async () => {
+test('si falla guardar el ajuste tras crear las rutinas, navega igual y no se duplican al reintentar', async () => {
   vi.spyOn(db.settings, 'update').mockRejectedValue(new Error('Disco lleno'));
-  const { user } = renderWelcome();
+  const { user } = renderAt('/welcome', { '/welcome': <WelcomePage />, '/': <p>Inicio</p> });
   await user.click(screen.getByRole('button', { name: /Siguiente/ }));
   await user.click(screen.getByRole('button', { name: /Siguiente/ }));
   await user.click(screen.getByRole('button', { name: 'Usar la plantilla Full body 3 días' }));
-  expect(await screen.findByText('Disco lleno')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Usar la plantilla Full body 3 días' })).toBeEnabled();
-  expect(screen.getByRole('button', { name: 'Entreno libre' })).toBeEnabled();
+  expect(await screen.findByText('Inicio')).toBeInTheDocument();
+  expect(await db.routines.count()).toBe(2);
 });

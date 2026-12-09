@@ -41,9 +41,11 @@ export function HelpPage() {
       </header>
       <input className="input" type="search" placeholder="Buscar…" aria-label="Buscar en la ayuda" value={query} onChange={(e) => setQuery(e.target.value)} />
       {results.length === 0 && (
-        <EmptyState icon="search" title="Sin resultados">
-          <p>Prueba con otra palabra, por ejemplo «peso», «descanso» o «copia».</p>
-        </EmptyState>
+        <div className="mt-4">
+          <EmptyState icon="search" title="Sin resultados">
+            <p>Prueba con otra palabra, por ejemplo «peso», «descanso» o «copia».</p>
+          </EmptyState>
+        </div>
       )}
       {SECTIONS.map(({ kind, title }) => {
         const entries = results.filter((e) => e.kind === kind);
