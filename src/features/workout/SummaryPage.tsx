@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db';
 import { useExerciseMap } from '../../db/exercises';
 import { useSettings } from '../../db/settings';
@@ -8,7 +8,7 @@ import { getSetsBefore, getWorkoutSets, updateRoutineFromWorkout } from '../../d
 import { formatDuration } from '../../domain/format';
 import { findNewRecords, totalVolume, type RecordHit } from '../../domain/stats';
 import { formatWeight, type Unit } from '../../domain/units';
-import { ErrorAlert } from '../../components/Feedback';
+import { EmptyState, ErrorAlert } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
 import { Stat } from '../../components/Stat';
 
@@ -45,7 +45,21 @@ export function SummaryPage() {
   }, [id]);
 
   if (data === undefined) return null;
-  if (data === null) return <p>Entreno no encontrado.</p>;
+  if (data === null) {
+    return (
+      <>
+        <header className="page-header">
+          <h1>Entreno</h1>
+        </header>
+        <EmptyState icon="list" title="Entreno no encontrado">
+          <p>Puede que lo hayas borrado. Tus entrenos terminados están en el historial.</p>
+          <Link className="btn btn-primary btn-lg" to="/progress?vista=historial">
+            Ver el historial
+          </Link>
+        </EmptyState>
+      </>
+    );
+  }
   const { workout, sets, records } = data;
   const duration = (workout.endedAt ?? Date.now()) - workout.startedAt;
 
@@ -81,7 +95,9 @@ export function SummaryPage() {
                   <span className="record-icon" aria-hidden="true">
                     <Icon name={hit.kind === 'volume' ? 'weight' : hit.kind === '1rm' ? 'trophy' : 'trendUp'} size={16} />
                   </span>
-                  {`${exerciseMap?.get(r.exerciseId)?.name ?? 'Ejercicio'}: ${describeRecord(hit, settings.unit)}`}
+                  <Link to={`/progress/exercise/${r.exerciseId}`}>
+                    {`${exerciseMap?.get(r.exerciseId)?.name ?? 'Ejercicio'}: ${describeRecord(hit, settings.unit)}`}
+                  </Link>
                 </li>
               )),
             )}

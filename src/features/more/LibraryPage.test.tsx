@@ -46,3 +46,11 @@ test('archivar oculta el ejercicio y "Mostrar archivados" lo enseña', async () 
   await user.click(screen.getByLabelText('Mostrar archivados'));
   expect(await screen.findByRole('button', { name: 'Sentadilla (archivado)' })).toBeInTheDocument();
 });
+
+test('la ficha de un ejercicio enlaza a su progreso', async () => {
+  const { user } = renderLibrary();
+  await user.type(await screen.findByLabelText('Buscar ejercicio'), 'press de banca');
+  await user.click(screen.getByRole('button', { name: 'Press de banca' }));
+  await user.click(within(screen.getByRole('dialog', { name: 'Press de banca' })).getByRole('link', { name: 'Ver progreso' }));
+  expect(screen.getByTestId('location')).toHaveTextContent('/progress/exercise/press-banca');
+});

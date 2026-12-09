@@ -1,4 +1,4 @@
-import { formatClock, formatDuration, isoDate, normalizeText } from './format';
+import { formatClock, formatDayMonth, formatDuration, formatLongDay, formatMonth, formatShortDate, formatTime, isoDate, normalizeText } from './format';
 
 test('formatClock', () => {
   expect(formatClock(90)).toBe('1:30');
@@ -17,4 +17,13 @@ test('isoDate usa la fecha local', () => {
 
 test('normalizeText quita tildes y pasa a minúsculas', () => {
   expect(normalizeText('Extensión de TRÍCEPS')).toBe('extension de triceps');
+});
+
+test('formatos de fecha cortos y largos', () => {
+  const ts = new Date(2026, 11, 8, 18, 30).getTime();
+  expect(formatTime(ts)).toBe('18:30');
+  expect(formatShortDate(ts)).toBe('8 dic');
+  expect(formatDayMonth(ts)).toBe('8/12');
+  expect(formatMonth(ts)).toBe('diciembre de 2026');
+  expect(formatLongDay(ts)).toBe('martes, 8 de diciembre');
 });

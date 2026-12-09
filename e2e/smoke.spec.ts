@@ -46,4 +46,26 @@ test('rutina → entreno → recuperación tras recargar → récord', async ({ 
   await page.getByRole('button', { name: 'Terminar' }).click();
   await expect(page.getByText('🏆 Récords')).toBeVisible();
   await expect(page.getByText('Press de banca: nuevo 1RM estimado: 88,67 kg')).toBeVisible();
+
+  // Ver el récord en Progreso: desde el resumen…
+  await page.getByRole('link', { name: 'Press de banca: nuevo 1RM estimado: 88,67 kg' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Press de banca' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /1RM estimado/ })).toContainText('88,67 kg');
+  await expect(page.getByText('Último: 88,67 kg · +12,67 kg en el periodo')).toBeVisible();
+  await expect(page.locator('.recharts-line-curve')).toBeVisible();
+
+  // …y desde la pestaña Progreso: historial con los dos entrenos y su detalle
+  await nav.getByRole('link', { name: /Progreso/ }).click();
+  await expect(page.getByRole('radio', { name: 'Historial' })).toBeChecked();
+  await expect(page.getByRole('link', { name: /Pecho/ })).toHaveCount(2);
+  await page.getByRole('link', { name: /Pecho/ }).first().click();
+  await expect(page.getByRole('region', { name: 'Press de banca' }).getByLabel('Peso serie 1')).toHaveValue('70');
+  await page.getByRole('button', { name: 'Volver' }).click(); // vuelve a donde estaba: el historial
+  await expect(page.getByRole('radio', { name: 'Historial' })).toBeChecked();
+  await page.getByText('Ejercicios', { exact: true }).click(); // la etiqueta del segmento (el radio está oculto)
+  await expect(page.getByRole('radio', { name: 'Ejercicios' })).toBeChecked();
+  await page.getByRole('link', { name: /Press de banca.*Última vez/ }).click();
+  await expect(page.getByRole('row', { name: /1RM estimado/ })).toContainText('88,67 kg');
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page.getByRole('radio', { name: 'Ejercicios' })).toBeChecked();
 });

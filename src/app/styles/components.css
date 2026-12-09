@@ -103,6 +103,57 @@
   padding-bottom: var(--sp-1);
 }
 
+/* ---------- Control segmentado ---------- */
+/* Es un fieldset de radios nativos: las flechas del teclado funcionan solas */
+.segmented {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  overflow-x: auto;
+}
+.card .segmented {
+  margin-bottom: var(--sp-3);
+}
+.segment {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.segment.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Botón Volver ---------- */
+/* Se pega al borde izquierdo; el tamaño táctil de 44 px viene de .btn-icon */
+.back-button {
+  margin-left: calc(var(--sp-2) * -1);
+  color: var(--text-2);
+}
+
 /* ---------- Navegación inferior ---------- */
 .bottom-nav {
   position: fixed;
@@ -591,6 +642,25 @@ input[type='checkbox'].checkbox:checked::after {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.list-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+}
+.list-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.list-link-text {
+  flex: 1;
+  min-width: 0;
+}
 .list-title {
   font-size: var(--fs-base);
   font-weight: 600;
@@ -794,4 +864,31 @@ input[type='checkbox'].checkbox:checked::after {
 .action.is-danger,
 .action.is-danger .icon {
   color: var(--danger);
+}
+
+/* Gráficas */
+.chart {
+  margin: 0;
+  width: 100%;
+}
+.chart-summary {
+  margin-bottom: var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--glass-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-2);
+}
+.chart-tooltip strong {
+  color: var(--text);
+}
+.chart-tooltip span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 }

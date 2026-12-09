@@ -41,7 +41,8 @@ test('muestra estadísticas y récords, y actualiza la rutina', async () => {
 
 test('entreno inexistente', async () => {
   renderSummary('no-existe');
-  expect(await screen.findByText('Entreno no encontrado.')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 2, name: 'Entreno no encontrado' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ver el historial' })).toHaveAttribute('href', '/progress?vista=historial');
 });
 
 test('muestra un error si no se puede actualizar la rutina', async () => {
@@ -53,4 +54,13 @@ test('muestra un error si no se puede actualizar la rutina', async () => {
   await user.click(screen.getByRole('button', { name: 'Actualizar rutina con los pesos de hoy' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar');
   expect(screen.getByRole('button', { name: 'Actualizar rutina con los pesos de hoy' })).toBeEnabled();
+});
+
+test('cada récord enlaza al progreso del ejercicio', async () => {
+  const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 10).getTime();
+  await createFinishedWorkout({ startedAt: at(2025, 6, 1), sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
+  const id = await createFinishedWorkout({ startedAt: at(2025, 6, 4), sets: [{ exerciseId: 'press-banca', weightKg: 70, reps: 8 }] });
+  const { user } = renderSummary(id);
+  await user.click(await screen.findByRole('link', { name: 'Press de banca: nuevo 1RM estimado: 88,67 kg' }));
+  expect(screen.getByTestId('location')).toHaveTextContent('/progress/exercise/press-banca');
 });

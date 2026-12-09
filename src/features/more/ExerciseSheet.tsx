@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorAlert } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
@@ -85,6 +86,12 @@ export function ExerciseSheet({ exercise, onClose }: { exercise?: Exercise; onCl
           >
             Guardar
           </button>
+        )}
+        {exercise && (
+          <Link className="btn" to={`/progress/exercise/${exercise.id}`}>
+            <Icon name="chart" size={18} />
+            Ver progreso
+          </Link>
         )}
         {exercise && (
           <button className="btn" onClick={() => void run(() => setExerciseArchived(exercise.id, !exercise.archived))}>

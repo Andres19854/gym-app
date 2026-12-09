@@ -1,11 +1,18 @@
 import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/NumberInput';
-import { SET_TYPES, type WorkoutSet } from '../../db/types';
+import { SET_TYPES, type SetType, type WorkoutSet } from '../../db/types';
 import type { SetPatch } from '../../db/workouts';
 import { formatNumber, fromDisplay, toDisplay, type Unit } from '../../domain/units';
 import { isValidReps, isValidWeight } from '../../domain/validation';
 
-const RPE_OPTIONS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+export const RPE_OPTIONS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+
+/** Tipo actual (un tipo desconocido cuenta como «normal») y el siguiente al pulsar el botón de tipo. */
+export function setTypeCycle(type: SetType): { info: (typeof SET_TYPES)[number]; next: SetType } {
+  const found = SET_TYPES.findIndex((t) => t.id === type);
+  const index = found === -1 ? 0 : found;
+  return { info: SET_TYPES[index], next: SET_TYPES[(index + 1) % SET_TYPES.length].id };
+}
 
 interface Props {
   set: WorkoutSet;
@@ -17,10 +24,7 @@ interface Props {
 }
 
 export function SetRow({ set, number, previous, unit, onChange, onToggle }: Props) {
-  const found = SET_TYPES.findIndex((t) => t.id === set.type);
-  const typeIndex = found === -1 ? 0 : found; // tipo desconocido → como «normal»
-  const typeInfo = SET_TYPES[typeIndex];
-  const nextType = SET_TYPES[(typeIndex + 1) % SET_TYPES.length].id;
+  const { info: typeInfo, next: nextType } = setTypeCycle(set.type);
 
   return (
     <div className={`set-row ${set.completed ? 'done' : ''}`} data-testid="set-row">

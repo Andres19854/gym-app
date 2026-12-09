@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
 import { RestTimerProvider } from '../features/workout/RestTimerProvider';
@@ -6,6 +7,7 @@ import { StartPage } from '../features/workout/StartPage';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
 import { RoutineEditorPage } from '../features/routines/RoutineEditorPage';
 import { ProgressPage } from '../features/progress/ProgressPage';
+import { WorkoutDetailPage } from '../features/progress/WorkoutDetailPage';
 import { BodyPage } from '../features/body/BodyPage';
 import { MorePage } from '../features/more/MorePage';
 import { ActiveWorkoutPage } from '../features/workout/ActiveWorkoutPage';
@@ -14,6 +16,9 @@ import { LibraryPage } from '../features/more/LibraryPage';
 import { PlatesPage } from '../features/more/PlatesPage';
 import { SettingsPage } from '../features/more/SettingsPage';
 import { BackupPage } from '../features/more/BackupPage';
+
+// Recharts solo se descarga al abrir el progreso de un ejercicio (chunk aparte, precacheado por el service worker).
+const ExerciseProgressPage = lazy(() => import('../features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })));
 
 export function AppRoutes() {
   const location = useLocation();
@@ -27,6 +32,15 @@ export function AppRoutes() {
               <Route path="/routines" element={<RoutinesPage />} />
               <Route path="/routines/:id" element={<RoutineEditorPage />} />
               <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/progress/workout/:id" element={<WorkoutDetailPage />} />
+              <Route
+                path="/progress/exercise/:id"
+                element={
+                  <Suspense fallback={null}>
+                    <ExerciseProgressPage />
+                  </Suspense>
+                }
+              />
               <Route path="/body" element={<BodyPage />} />
               <Route path="/more" element={<MorePage />} />
               <Route path="/more/library" element={<LibraryPage />} />
