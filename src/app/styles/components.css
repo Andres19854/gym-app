@@ -609,6 +609,46 @@ input[type='checkbox'].checkbox:checked::after {
   line-height: 1.45;
 }
 
+/* ---------- Consejos de primera vez (fase 4) ---------- */
+/* Tarjeta discreta dentro de la página, nunca un modal: se lee y se cierra con «Entendido» */
+.tip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-1) var(--sp-4);
+  margin: 0 0 var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.tip-icon {
+  color: var(--accent);
+  margin-top: 1px;
+}
+.tip-body {
+  min-width: 0;
+}
+.tip-title {
+  margin: 0 0 2px;
+  font-weight: 700;
+  color: var(--text);
+}
+.tip-text {
+  margin: 0;
+}
+.tip-body .alert {
+  margin: var(--sp-2) 0 0;
+}
+.tip-dismiss {
+  grid-column: 2;
+  justify-self: end;
+  min-height: var(--tap);
+  color: var(--accent-text);
+}
+
 /* ---------- Listas ---------- */
 .list {
   list-style: none;
