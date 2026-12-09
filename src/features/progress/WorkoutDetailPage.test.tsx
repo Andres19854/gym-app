@@ -89,14 +89,15 @@ test('cambia la fecha a un día pasado conservando la hora', async () => {
   expect((await db.workouts.get(id))?.startedAt).toBe(at(2026, 11, 3, 18));
 });
 
-test('elegir hoy con una hora que aún no ha llegado deja el inicio en este momento', async () => {
+test('elegir hoy adelanta el inicio para que el entreno termine como mucho ahora', async () => {
   const id = await seed();
   const { user } = renderDetail(id);
   const dialog = await openDateSheet(user);
   fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2026-11-12' } });
   await user.click(within(dialog).getByRole('button', { name: 'Guardar fecha' }));
-  expect(await screen.findByText('jue, 12 nov 2026 · 09:00')).toBeInTheDocument();
-  expect((await db.workouts.get(id))?.startedAt).toBe(at(2026, 11, 12, 9));
+  expect(await screen.findByText('jue, 12 nov 2026 · 08:00')).toBeInTheDocument();
+  const w = await db.workouts.get(id);
+  expect(w).toMatchObject({ startedAt: at(2026, 11, 12, 8), endedAt: at(2026, 11, 12, 9) });
 });
 
 test('los errores al cambiar la fecha se muestran en la hoja', async () => {

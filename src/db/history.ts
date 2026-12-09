@@ -1,7 +1,7 @@
 import { db } from './db';
 import { newId } from './id';
 import type { Workout } from './types';
-import { shiftWorkoutTimes } from '../domain/history';
+import { capStart, shiftWorkoutTimes } from '../domain/history';
 
 async function requireFinished(workoutId: string): Promise<Workout> {
   const w = await db.workouts.get(workoutId);
@@ -10,14 +10,18 @@ async function requireFinished(workoutId: string): Promise<Workout> {
   return w;
 }
 
-/** Mueve un entreno terminado para que empiece en `newStartedAt`; fin y series se desplazan lo mismo. */
+/**
+ * Mueve un entreno terminado para que empiece en `newStartedAt`; fin y series se desplazan lo mismo. Si así
+ * acabaría después de `now`, el inicio se adelanta (sin bajar de la medianoche del día elegido).
+ */
 export async function changeWorkoutDate(workoutId: string, newStartedAt: number, now: number = Date.now()): Promise<void> {
   if (!Number.isFinite(newStartedAt)) throw new Error('Fecha no válida');
   if (newStartedAt > now) throw new Error('La fecha no puede ser futura');
   await db.transaction('rw', [db.workouts, db.sets], async () => {
     const w = await requireFinished(workoutId);
     const sets = await db.sets.where('workoutId').equals(workoutId).toArray();
-    const shifted = shiftWorkoutTimes(w, sets, newStartedAt);
+    const start = capStart(newStartedAt, (w.endedAt ?? w.startedAt) - w.startedAt, now);
+    const shifted = shiftWorkoutTimes(w, sets, start);
     await db.workouts.update(workoutId, { startedAt: shifted.startedAt, endedAt: shifted.endedAt });
     await db.sets.bulkUpdate(shifted.sets.map((s) => ({ key: s.id, changes: { completedAt: s.completedAt } })));
   });

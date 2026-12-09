@@ -35,6 +35,30 @@ test('changeWorkoutDate rechaza fechas futuras y entrenos en curso, sin tocar na
   await expect(changeWorkoutDate('no-existe', at(2025, 6, 1), NOW)).rejects.toThrow('Entreno no encontrado');
 });
 
+test('changeWorkoutDate no deja fin ni series en el futuro al mover a hoy', async () => {
+  const id = await createFinishedWorkout({
+    startedAt: at(2025, 6, 14, 18),
+    sets: [
+      { exerciseId: 'press-banca', weightKg: 60, reps: 8 },
+      { exerciseId: 'press-banca', weightKg: 60, reps: 8 },
+    ],
+  });
+  // NOW = 15 jun 12:00; empezar a las 11:30 + 1 h acabaría a las 12:30
+  await changeWorkoutDate(id, new Date(2025, 5, 15, 11, 30).getTime(), NOW);
+  const w = await db.workouts.get(id);
+  expect(w).toMatchObject({ startedAt: NOW - 3_600_000, endedAt: NOW });
+  const times = (await getWorkoutSets(id)).map((s) => s.completedAt ?? 0);
+  expect(Math.max(...times)).toBeLessThanOrEqual(NOW);
+  expect(times).toEqual([NOW - 3_600_000 + 60_000, NOW - 3_600_000 + 120_000]);
+});
+
+test('changeWorkoutDate no baja de la medianoche del día elegido', async () => {
+  const id = await createFinishedWorkout({ startedAt: at(2025, 6, 14, 18), sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
+  const early = new Date(2025, 5, 15, 0, 30).getTime();
+  await changeWorkoutDate(id, new Date(2025, 5, 15, 0, 20).getTime(), early);
+  expect((await db.workouts.get(id))?.startedAt).toBe(new Date(2025, 5, 15, 0, 0).getTime());
+});
+
 test('changeWorkoutDate es atómico: si falla una serie no cambia el entreno', async () => {
   const id = await createFinishedWorkout({ startedAt: at(2025, 6, 10), sets: [{ exerciseId: 'press-banca', weightKg: 60, reps: 8 }] });
   vi.spyOn(db.sets, 'bulkUpdate').mockRejectedValue(new Error('Disco lleno'));

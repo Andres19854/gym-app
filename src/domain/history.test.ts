@@ -27,6 +27,22 @@ test('startForDay conserva la hora en días pasados y nunca deja el inicio en el
   expect(startForDay(startedAt, '', now)).toEqual({ error: 'Elige una fecha válida' });
 });
 
+test('startForDay con duración: el entreno entero termina como mucho ahora', () => {
+  const startedAt = at(2026, 11, 10, 18);
+  const now = at(2026, 11, 12, 10);
+  const hour = 3_600_000;
+  // hoy, 18:00 + 1 h acabaría en el futuro → empieza una hora antes de ahora
+  expect(startForDay(startedAt, '2026-11-12', now, hour)).toEqual({ startedAt: now - hour });
+  // hoy y ya cabe entero → se conserva la hora
+  expect(startForDay(at(2026, 11, 10, 7), '2026-11-12', now, hour)).toEqual({ startedAt: at(2026, 11, 12, 7) });
+  // un día pasado no se toca aunque la duración sea larga
+  expect(startForDay(startedAt, '2026-11-03', now, hour)).toEqual({ startedAt: at(2026, 11, 3, 18) });
+  // sin sitio hoy (00:30 y 1 h de duración) no baja de la medianoche del día elegido
+  const early = at(2026, 11, 12, 0, 30);
+  expect(startForDay(startedAt, '2026-11-12', early, hour)).toEqual({ startedAt: at(2026, 11, 12, 0) });
+  expect(startForDay(startedAt, '2026-11-13', now, hour)).toEqual({ error: 'La fecha no puede ser futura' });
+});
+
 test('shiftWorkoutTimes mueve inicio, fin y series la misma cantidad', () => {
   const workout = { startedAt: 1_000_000, endedAt: 1_000_000 + 3_600_000 };
   const sets = [

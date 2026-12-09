@@ -12,17 +12,28 @@ export function withDay(ts: number, day: string): number | null {
   return out.getTime();
 }
 
+/**
+ * Inicio más tardío posible para que un entreno de `duration` ms termine como mucho en `now`, sin bajar de la
+ * medianoche del día de `startedAt` (hora local). Si el entreno ya cabe, devuelve `startedAt` tal cual.
+ */
+export function capStart(startedAt: number, duration: number, now: number): number {
+  const d = new Date(startedAt);
+  const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.max(midnight, Math.min(startedAt, now - Math.max(0, duration)));
+}
+
 export type DayChoice = { startedAt: number } | { error: string };
 
 /**
- * Nuevo inicio al mover un entreno al día `day`: conserva la hora, pero si el día es hoy y esa hora aún no ha
- * llegado, usa `now` (un entreno no puede empezar en el futuro). Un día posterior a hoy es un error.
+ * Nuevo inicio al mover un entreno al día `day`: conserva la hora, pero si el día es hoy y el entreno (de `duration` ms)
+ * terminaría después de `now`, adelanta el inicio para que acabe ahora (sin bajar de la medianoche de ese día).
+ * Un día posterior a hoy es un error.
  */
-export function startForDay(startedAt: number, day: string, now: number): DayChoice {
+export function startForDay(startedAt: number, day: string, now: number, duration = 0): DayChoice {
   const ts = withDay(startedAt, day);
   if (ts === null) return { error: 'Elige una fecha válida' };
   if (isoDate(ts) > isoDate(now)) return { error: 'La fecha no puede ser futura' };
-  return { startedAt: Math.min(ts, now) };
+  return { startedAt: capStart(ts, duration, now) };
 }
 
 export interface ShiftedTimes {

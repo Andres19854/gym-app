@@ -7,19 +7,21 @@ import { startForDay } from '../../domain/history';
 
 interface Props {
   startedAt: number;
+  /** Duración del entreno en ms: al mover a hoy, debe terminar como mucho ahora. */
+  duration: number;
   /** Momento en que se abrió la hoja: tope de la fecha (la hoja no lee el reloj al pintarse). */
   now: number;
   onSave: (newStartedAt: number) => Promise<void>;
   onClose: () => void;
 }
 
-export function ChangeDateSheet({ startedAt, now, onSave, onClose }: Props) {
+export function ChangeDateSheet({ startedAt, duration, now, onSave, onClose }: Props) {
   const [day, setDay] = useState(() => isoDate(startedAt));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function save() {
-    const choice = startForDay(startedAt, day, now);
+    const choice = startForDay(startedAt, day, now, duration);
     if ('error' in choice) {
       setError(choice.error);
       return;
@@ -41,7 +43,7 @@ export function ChangeDateSheet({ startedAt, now, onSave, onClose }: Props) {
         Fecha
         <input className="input" type="date" value={day} max={isoDate(now)} onChange={(e) => setDay(e.target.value)} />
       </label>
-      <Hint>Se conservan la hora de inicio y la duración. Si eliges hoy y esa hora aún no ha llegado, el entreno empezará ahora.</Hint>
+      <Hint>Se conservan la hora de inicio y la duración. Si eliges hoy y el entreno acabaría en el futuro, empezará antes para terminar ahora.</Hint>
       {error && <ErrorAlert>{error}</ErrorAlert>}
       <button className="btn btn-primary btn-block btn-lg" disabled={saving} onClick={() => void save()}>
         <Icon name="check" size={18} />

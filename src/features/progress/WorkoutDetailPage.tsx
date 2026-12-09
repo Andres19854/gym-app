@@ -158,6 +158,7 @@ export function WorkoutDetailPage() {
       {dateSheetAt !== null && (
         <ChangeDateSheet
           startedAt={workout.startedAt}
+          duration={(workout.endedAt ?? workout.startedAt) - workout.startedAt}
           now={dateSheetAt}
           onSave={(ts) => changeWorkoutDate(id, ts)}
           onClose={() => setDateSheetAt(null)}
