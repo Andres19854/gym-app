@@ -1086,3 +1086,8 @@ select.set-type.is-empty {
 .body-note {
   margin: var(--sp-2) 0 var(--sp-3);
 }
+
+/* Fase 3: Cuerpo — medidas */
+.measure-grid {
+  row-gap: 0;
+}
