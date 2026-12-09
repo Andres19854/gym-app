@@ -21,9 +21,14 @@ export async function getSettings(): Promise<Settings> {
   return withDefaults(await db.settings.get('settings'));
 }
 
+/**
+ * Cambia solo los campos de `patch`, sin leer-modificar-escribir: dos cambios seguidos (la unidad y la bienvenida vista,
+ * por ejemplo) nunca se pisan. Si el registro aún no existe, lo crea con los valores por defecto.
+ */
 export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>): Promise<void> {
-  const current = await getSettings();
-  await db.settings.put({ ...current, ...patch, id: 'settings' });
+  await db.transaction('rw', db.settings, async () => {
+    if ((await db.settings.update('settings', patch)) === 0) await db.settings.put({ ...withDefaults(), ...patch, id: 'settings' });
+  });
 }
 
 const INITIAL_SETTINGS = withDefaults();

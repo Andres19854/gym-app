@@ -43,7 +43,7 @@ test('guarda los discos ordenados y sin repetir, y rechaza valores no válidos',
 test('muestra un error si no se puede guardar un ajuste', async () => {
   const { user } = renderSettings();
   const select = await screen.findByLabelText('Unidad de peso');
-  vi.spyOn(db.settings, 'put').mockRejectedValue(new Error('Sin espacio'));
+  vi.spyOn(db, 'transaction').mockRejectedValue(new Error('Sin espacio')); // updateSettings escribe en una transacción
   await user.selectOptions(select, 'lb');
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin espacio');
 });
