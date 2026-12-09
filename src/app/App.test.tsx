@@ -47,3 +47,12 @@ test('el progreso de un ejercicio tiene ruta (carga perezosa)', async () => {
   // la primera importación del chunk (con Recharts) puede tardar más que el timeout por defecto de 1 s
   expect(await screen.findByRole('heading', { name: 'Ejercicio no encontrado' }, { timeout: 5000 })).toBeInTheDocument();
 });
+
+test('el comparador de fotos tiene ruta', async () => {
+  render(
+    <MemoryRouter initialEntries={['/body/compare']}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole('heading', { name: 'Necesitas al menos dos fotos' })).toBeInTheDocument();
+});

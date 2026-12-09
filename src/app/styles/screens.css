@@ -1150,3 +1150,34 @@ select.set-type.is-empty {
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
+
+/* Fase 3: Cuerpo — comparador */
+.compare-pickers {
+  margin-bottom: var(--sp-4);
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.compare figure {
+  margin: 0;
+  min-width: 0;
+}
+.compare-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.compare figcaption {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.compare figcaption strong {
+  color: var(--text);
+}

@@ -9,6 +9,7 @@ import { RoutineEditorPage } from '../features/routines/RoutineEditorPage';
 import { ProgressPage } from '../features/progress/ProgressPage';
 import { WorkoutDetailPage } from '../features/progress/WorkoutDetailPage';
 import { BodyPage } from '../features/body/BodyPage';
+import { ComparePhotosPage } from '../features/body/ComparePhotosPage';
 import { MorePage } from '../features/more/MorePage';
 import { ActiveWorkoutPage } from '../features/workout/ActiveWorkoutPage';
 import { SummaryPage } from '../features/workout/SummaryPage';
@@ -42,6 +43,7 @@ export function AppRoutes() {
                 }
               />
               <Route path="/body" element={<BodyPage />} />
+              <Route path="/body/compare" element={<ComparePhotosPage />} />
               <Route path="/more" element={<MorePage />} />
               <Route path="/more/library" element={<LibraryPage />} />
               <Route path="/more/plates" element={<PlatesPage />} />
