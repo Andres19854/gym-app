@@ -127,3 +127,15 @@ test('pide mantener la pantalla encendida durante el entreno y la libera al sali
   await waitFor(() => expect(release).toHaveBeenCalled());
   delete (navigator as { wakeLock?: unknown }).wakeLock;
 });
+
+test('la primera vez da un consejo corto en la página (no un modal) que se cierra', async () => {
+  const routineId = await createRoutineWith('Pecho', [{ exerciseId: 'press-banca', sets: 1 }]);
+  await startWorkout(routineId);
+  const { user } = renderWorkout();
+  const tip = await screen.findByRole('complementary', { name: 'Consejo: Un toque por serie' });
+  expect(tip).toHaveTextContent('El descanso arranca solo');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await user.click(within(tip).getByRole('button', { name: 'Entendido' }));
+  await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+  expect(screen.getByRole('region', { name: 'Press de banca' })).toBeInTheDocument(); // el entreno sigue igual
+});

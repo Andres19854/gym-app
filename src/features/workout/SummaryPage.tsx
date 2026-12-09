@@ -11,6 +11,7 @@ import { formatWeight, type Unit } from '../../domain/units';
 import { EmptyState, ErrorAlert } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
 import { Stat } from '../../components/Stat';
+import { Tip } from '../../components/Tip';
 
 function describeRecord(hit: RecordHit, unit: Unit): string {
   switch (hit.kind) {
@@ -84,6 +85,12 @@ export function SummaryPage() {
         <Stat icon="clock" tone="accent" value={formatDuration(duration)} valueLabel="Duración del entreno" label="duración" />
         <Stat icon="check" tone="success" value={completed} valueLabel="Series completadas" label={completed === 1 ? 'serie' : 'series'} />
         <Stat icon="weight" value={formatWeight(totalVolume(sets), settings.unit)} valueLabel="Volumen total" label="volumen" />
+      </div>
+      <div className="mt-4">
+        <Tip id="summary" title="Qué son los récords">
+          Cuando superas tu mejor marca en un ejercicio (más peso para unas repeticiones, mejor 1RM estimado o más volumen en una sesión),
+          sale aquí como récord. La primera vez que haces un ejercicio es tu punto de partida.
+        </Tip>
       </div>
       {records.length > 0 && (
         <div className="card records mt-4">
